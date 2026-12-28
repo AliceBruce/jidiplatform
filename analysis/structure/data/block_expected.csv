@@ -1,0 +1,37 @@
+game,K,shared,rho
+Snake 1v1,16,286,0.632
+Snake 1v1,32,286,0.638
+Snake 1v1,64,286,0.632
+Reversi,16,84,0.269
+Reversi,32,84,0.179
+Reversi,64,84,0.108
+Gobang,16,59,0.92
+Gobang,32,59,0.912
+Gobang,64,59,0.882
+Snake 3v3,16,191,0.899
+Snake 3v3,32,191,0.904
+Snake 3v3,64,191,0.903
+GRF 11v11,16,26,0.945
+GRF 11v11,32,26,0.946
+GRF 11v11,64,26,0.942
+Running,16,66,0.653
+Running,32,66,0.577
+Running,64,66,0.484
+GRF 5v5,16,27,0.932
+GRF 5v5,32,27,0.939
+GRF 5v5,64,27,0.947
+Table Hockey,16,19,0.704
+Table Hockey,32,19,0.595
+Table Hockey,64,19,0.368
+Football,16,42,0.264
+Football,32,42,0.187
+Football,64,42,0.087
+Wrestling,16,195,0.896
+Wrestling,32,195,0.902
+Wrestling,64,195,0.897
+Delivery,16,33,0.957
+Delivery,32,33,0.956
+Delivery,64,33,0.956
+Integrated,16,62,0.942
+Integrated,32,62,0.916
+Integrated,64,62,0.868

@@ -1,0 +1,39 @@
+4. Mean-score ranking on equal-sized candidate pools
+O = older, N = recent, R = held-out reference. Delta = rho(N,R) - rho(O,R).
+Reversals exclude ties. Deletions report recent leads / ties / older leads and range.
+Game                  k   T   R   rho(O,N) rho(O,R) rho(N,R)  Delta   Reversed/strict Tied-one Tied-both
+Snake 3v3            20  15  81   0.800    0.856    0.933     +0.077   19/103           2         0
+GRF 11v11             3   8  10   0.864    0.873    0.922     +0.049    0/17           11         0
+    one opponent   6/0/0   [+0.025, +0.345]
+    one per pool   9/0/0   [+0.025, +0.345]
+    one target     6/0/2   [-0.023, +0.091]
+GRF 11v11             5   8   5   0.945    0.970    0.958     -0.012    0/23            5         0
+    one per pool   19/0/6   [-0.041, +0.337]
+Olympics Integrated   3   8  10   0.993    0.899    0.868     -0.032    0/21            1         6
+    one opponent   1/0/5   [-0.077, +0.026]
+    one per pool   3/0/6   [-0.077, +0.051]
+    one target     0/2/6   [-0.049, +0.000]
+Reversi              23   9  25   0.917    0.633    0.600     -0.033    3/36            0         0
+Olympics Football     8   8   5   0.643    0.833    0.714     -0.119    7/28            0         0
+
+5. Sensitivity of initial loss L0, final loss Lh and their difference A
+a = cyclic amplitude, q = admission. Each contrast switches 0.5 to 1.
+Game                 windows   a on L0    a on Lh     a on A     q on A    interaction   q on A at full a
+Gobang                 17   +0.105599  +0.215792  +0.110193  +0.033010  +0.028255  +0.047137
+GRF 11v11               4   +0.136032  +0.109186  -0.026846  -0.007441  -0.015787  -0.015335
+Olympics Running        8   +0.032631  +0.038658  +0.006027  +0.001473  +0.002018  +0.002482
+Snake 3v3              14   +0.096674  +0.095144  -0.001530  -0.000519  -0.001467  -0.001253
+Olympics Football       6   +0.201056  +0.188833  -0.012222  +0.003746  -0.008111  -0.000310
+Olympics Wrestling      3   +0.064314  +0.065547  +0.001232  +0.000601  +0.000281  +0.000741
+Delivery               21   +0.372565  +0.272980  -0.099585  -0.009724  -0.020223  -0.019836
+Olympics Integrated     4   +0.091679  +0.126060  +0.034381  +0.015083  +0.017000  +0.023583
+Equal game mean        77   +0.137569  +0.139025  +0.001456  +0.004529  +0.000246  +0.004651
+Positive games for first five contrasts: 8/8, 8/8, 4/8, 5/8, 4/8
+Mean turnover for q = 0.5 and q = 1: 32.8%, 46.8%
+
+6. Changes between versions of the same user, all games pooled
+Fixed panel: +9.08 pp. Encountered opponents: -5.01 pp.
+Mean paired difference: +14.09 pp. Fixed-panel change higher: 15/19.
+Users gaining on fixed panels: 11/19. On encountered opponents: 10/19.
+Fixed up and encountered down: 2. Reverse: 1.
+Paired difference only: W = 26, two-sided exact p = 0.00391769.

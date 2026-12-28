@@ -1,0 +1,11 @@
+.DS_Store
+*.py[cod]
+__pycache__/
+.venv/
+.venv-*/
+.env
+.env.*
+analysis/**/output/
+analysis/replay-results/
+**/.ipynb_checkpoints/
+.pytest_cache/

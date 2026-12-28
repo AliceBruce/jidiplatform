@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "Please cite the Jidi paper and identify the artifact version used in your study."
+type: software
+title: "Jidi: Technical Appendix and Replication Guide"
+version: "1.0.0"
+repository-code: "https://github.com/AliceBruce/jidiplatform"
+authors:
+  - family-names: Zhang
+    given-names: Ruizhi
+  - family-names: Wu
+    given-names: Sa
+  - family-names: Mi
+    given-names: Qirui
+  - family-names: Wang
+    given-names: Chen
+  - family-names: Lin
+    given-names: Shu
+  - family-names: Zhang
+    given-names: Haifeng
+license:
+  - MIT
+  - CC-BY-4.0

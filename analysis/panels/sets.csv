@@ -1,0 +1,4 @@
+set,users,panel_memberships,shared_memberships,fixed_total_pp,observed_total_pp,higher_fixed,fixed_gains,observed_gains,smaller_rank_sum,shared_total_pp,expanded,gap_sign_switches
+main,19,181,229,172.5394427,-95.2630267,15,11,10,26,175.0065184,11,0
+relaxed,36,243,345,423.6880268,-59.4779669,29,25,20,87,429.1821565,22,1
+additional,17,62,116,251.1485841,35.7850598,14,14,10,19,254.1756382,11,1

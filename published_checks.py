@@ -1,0 +1,215 @@
+"""Cross-check reported results directly from the inputs and generated CSV files.
+
+Run after python analysis/verify.py. Python 3.9+, standard library only.
+The reference values below are transcribed from the paper at its displayed
+precision. We never parse console messages or load the saved expected outputs.
+"""
+import argparse
+import csv
+from collections import Counter, defaultdict
+from itertools import combinations
+import json
+from math import fsum, isclose, isfinite, sqrt
+from pathlib import Path
+from statistics import fmean, median
+import sys
+import xml.etree.ElementTree as ET
+
+
+def check(label, actual, expected):
+    if actual != expected:
+        raise ValueError(f"{label}: received {actual!r}, expected {expected!r}")
+
+
+def rows(path):
+    with path.open(encoding="utf-8", newline="") as handle:
+        return list(csv.DictReader(handle))
+
+
+def index(records, key):
+    result = {r[key]: r for r in records}
+    check(f"unique rows by {key}", len(result), len(records))
+    return result
+
+
+def ranks(values):
+    # Rank 1 for the highest value. Midranks preserve ties.
+    return [sum(x > v for x in values) + (1 + values.count(v)) / 2 for v in values]
+
+
+def spearman(x, y):
+    check("paired sample sizes", len(x), len(y))
+    m = (len(x) + 1) / 2
+    u = [a - m for a in ranks(x)]
+    v = [b - m for b in ranks(y)]
+    return fsum(a*b for a, b in zip(u, v)) / sqrt(fsum(a*a for a in u)*fsum(b*b for b in v))
+
+
+# Table 2. Key = (environment, opponents per candidate pool).
+# T, R, rho(old,new), reversals, strict pairs, rho(old,ref), rho(new,ref), delta.
+TABLE2 = {
+    ("Snake 3v3", 20): (15, 81, .800, 19, 103, .856, .933, .077),
+    ("GRF 11v11", 3): (8, 10, .864, 0, 17, .873, .922, .049),
+    ("GRF 11v11", 5): (8, 5, .945, 0, 23, .970, .958, -.012),
+    ("Olympics Integrated", 3): (8, 10, .993, 0, 21, .899, .868, -.032),
+    ("Reversi", 23): (9, 25, .917, 3, 36, .633, .600, -.033),
+    ("Olympics Football", 8): (8, 5, .643, 7, 28, .833, .714, -.119),
+}
+
+
+def table2(root):
+    cases = json.loads((root/"data/ranking.json").read_text(encoding="utf-8"))
+    seen = []
+    for case in cases:
+        n, k, ref = len(case["old"]), len(case["old"][0]), len(case["reference"][0])
+        key = case["game"], k
+        seen.append(key)
+        scores = []
+        for name, width in (("old", k), ("recent", k), ("reference", ref)):
+            matrix = case[name]
+            check(f"{key} {name} dimensions", [len(row) for row in matrix], [width]*n)
+            check(f"{key} {name} scores", all(0 <= x <= 1 for row in matrix for x in row), True)
+            scores.append([round(fmean(row), 12) for row in matrix])
+        old, new, reference = scores
+        products = [(old[i]-old[j])*(new[i]-new[j]) for i, j in combinations(range(n), 2)]
+        a, b = spearman(old, reference), spearman(new, reference)
+        actual = (n, ref, round(spearman(old, new), 3), sum(p < 0 for p in products),
+                  sum(p != 0 for p in products), round(a, 3), round(b, 3), round(b-a, 3))
+        check(f"Table 2 {key}", actual, TABLE2[key])
+    check("Table 2 designs", sorted(seen), sorted(TABLE2))
+    print("PASS Table 2: six designs, pool sizes, strict reversals, rank correlations and leads.")
+
+
+# Table 4. Windows, observed sizes, turnover (%), initial gap, final gap, change.
+TABLE4 = {
+    "Wrestling": (3, [10], 10.4, .074, .076, .002),
+    "Snake 3v3": (14, [10], 18.8, .147, .145, -.002),
+    "GRF 11v11": (4, [6], 39.8, .149, .123, -.026),
+    "Running": (8, [9, 10], 58.0, .063, .071, .008),
+    "Football": (6, [4, 9], 60.5, .332, .360, .027),
+    "Gobang": (17, [9, 10], 61.8, .464, .608, .144),
+    "Integrated": (4, [5], 62.3, .170, .252, .082),
+    "Delivery": (21, [4], 63.1, .405, .302, -.103),
+}
+
+
+def table4(root):
+    out = root/"output/replay"
+    cells = rows(out/"cells.csv")
+    check("replay factorial rows", len(cells), 308)
+    windows = defaultdict(dict)
+    for row in cells:
+        key = row["game"], row["baseline"], row["days"]
+        scenario = float(row["a"]), float(row["q"])
+        windows[key][scenario] = row
+    check("replay windows", len(windows), 77)
+    grouped = defaultdict(list)
+    for key, grid in windows.items():
+        check(f"{key} factorial cells", set(grid), {(.5,.5), (.5,1), (1,.5), (1,1)})
+        for a in (.5, 1):
+            check(f"{key} admission at baseline a={a}",
+                  float(grid[a, .5]["L0"]), float(grid[a, 1]["L0"]))
+        grouped[key[0]].append(grid[1, 1])
+    games = index([r for r in rows(out/"games.csv") if
+                   (r["plan"], r["sample"], r["decomposition"]) == ("1", "all", "full_history")], "game")
+    check("Table 4 replay cohorts", set(grouped), set(games))
+    check("Table 4 environments", sorted(g.removeprefix("Olympics ") for g in grouped), sorted(TABLE4))
+    for game, group in grouped.items():
+        record = games[game]
+        check(f"{game} windows", len(group), int(record["windows"]))
+        means = {col: fmean(float(r[col]) for r in group) for col in ("turnover", "L0", "Lh", "A")}
+        for col, value in means.items():
+            field = "turnover_full" if col == "turnover" else col
+            check(f"{game} {field} vs. window average",
+                  isclose(value, float(record[field]), abs_tol=1e-10, rel_tol=0), True)
+        # Subtract before rounding. Each eligible window carries the same weight.
+        delta = means["Lh"] - means["L0"]
+        check(f"{game} change", isclose(delta, means["A"], abs_tol=1e-10, rel_tol=0), True)
+        actual = (len(group), sorted({int(r["k"]) for r in group}), round(100*means["turnover"], 1),
+                  round(means["L0"], 3), round(means["Lh"], 3), round(delta, 3))
+        check(f"Table 4 {game}", actual, TABLE4[game.removeprefix("Olympics ")])
+    print("PASS Table 4: all eight rows from 77 windows. Admission leaves 154 initial comparisons unchanged.")
+
+
+# Figure 3. Matrix size, archived Elo sample size, cyclic share and archived
+# agreement, from Appendix Tables S7 and S11. Elo is a supplied aggregate.
+FIGURE3 = {
+    "Reversi": (83, 51, .483, .383), "Wrestling": (108, 49, .269, .862),
+    "Football": (37, 46, .262, .354), "Gobang": (55, 28, .239, .922),
+    "Delivery": (23, 147, .216, .968), "GRF 5v5": (26, 15, .209, .918),
+    "Table Hockey": (20, 13, .200, .456), "Running": (65, 31, .185, .726),
+    "GRF 11v11": (25, 15, .175, .929), "Integrated": (38, 22, .165, .614),
+    "Snake 3v3": (121, 24, .125, .771), "Snake 1v1": (148, 93, .125, .897),
+}
+
+
+def figure3(root):
+    out = root/"output/structure"
+    points = index(rows(out/"structure.csv"), "game")
+    omitted = index(rows(out/"leave_one_game.csv"), "omitted")
+    check("Figure 3 environments", set(points), set(FIGURE3))
+    check("Figure 3 single omissions", set(omitted), set(points))
+    for game, row in points.items():
+        actual = (int(row["n"]), int(row["m"]), round(float(row["tau"]), 3), round(float(row["elo"]), 3))
+        check(f"Figure 3 {game}", actual, FIGURE3[game])
+
+    def correlation(exclude=None):
+        sample = [r for g, r in points.items() if g != exclude]
+        return spearman([float(r["tau"]) for r in sample], [float(r["elo"]) for r in sample])
+
+    check("Figure 3 Spearman", round(correlation(), 3), -.196)
+    leave = {g: correlation(g) for g in points}
+    for game, value in leave.items():
+        check(f"Figure 3 omit {game}", round(value, 10), round(float(omitted[game]["rho"]), 10))
+    check("Appendix 2.3 minimum omission", min(leave, key=leave.get), "Delivery")
+    check("Appendix 2.3 range", (round(min(leave.values()), 3), round(max(leave.values()), 3)), (-.300, .027))
+    check("Appendix 2.3 sign reversals", [g for g, rho in leave.items() if rho > 0], ["Reversi"])
+    print("PASS Figure 3: 12 environments, Spearman correlation and every single omission.")
+
+
+def figure5(root):
+    points = rows(root/"panels/paired/changes.csv")
+    obs = [float(r["encountered_pp"]) for r in points]
+    fixed = [float(r["fixed_pp"]) for r in points]
+    check("Figure 5 revisions", len(points), 19)
+    check("Figure 5 finite coordinates", all(isfinite(x) and abs(x) <= 100 for x in obs+fixed), True)
+    gap = [b-a for a, b in zip(obs, fixed)]
+    # Each key records an observed gain, a fixed-set gain and a positive paired gap.
+    directions = Counter((a > 0, b > 0, b > a) for a, b in zip(obs, fixed))
+    check("Figure 5 six directions", dict(directions),
+          {(False, True, True): 2, (False, False, True): 5, (False, False, False): 2,
+           (True, True, True): 8, (True, True, False): 1, (True, False, False): 1})
+    check("Figure 5 positive gaps and fixed gains", (sum(x > 0 for x in gap), sum(x > 0 for x in fixed)), (15, 11))
+    same = [abs(b-a) for a, b in zip(obs, fixed) if a*b > 0]
+    check("Figure 5 same sign, median absolute gap", (len(same), round(median(same), 2)), (16, 10.96))
+    check("Figure 5 rounded means in points", [round(fmean(v), 2) for v in (fixed, obs, gap)], [9.08, -5.01, 14.09])
+    print("PASS Figure 5: 19 rounded pairs, direction counts, means and same-sign median gap.")
+
+
+def figures(root):
+    for n in range(1, 6):
+        directory = root/"output"/("structure" if n == 3 else "figures")
+        pdf = (directory/f"fig{n}.pdf").read_bytes()
+        check(f"Figure {n} PDF signature", pdf.startswith(b"%PDF-") and pdf.rstrip().endswith(b"%%EOF"), True)
+        svg = ET.parse(directory/f"fig{n}.svg").getroot()
+        check(f"Figure {n} SVG root", svg.tag.split("}")[-1], "svg")
+        check(f"Figure {n} SVG paths", any(e.tag.endswith("}path") for e in svg.iter()), True)
+    print("PASS Exports: five PDF signatures and five parseable SVG files with paths.")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--analysis-dir", type=Path, default=Path(__file__).resolve().parent/"analysis")
+    parser.add_argument("--no-figures", action="store_true", help="Skip only PDF/SVG file checks.")
+    args = parser.parse_args()
+    for test in (table2, table4, figure3, figure5):
+        test(args.analysis_dir)
+    if not args.no_figures:
+        figures(args.analysis_dir)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (OSError, KeyError, ValueError, IndexError, ET.ParseError, ArithmeticError) as exc:
+        sys.exit(f"FAIL: {exc}")

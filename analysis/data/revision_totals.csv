@@ -1,0 +1,3 @@
+direction,users,fixed_total_pp,encountered_total_pp,fixed_gains,encountered_gains,fixed_up_encountered_down,fixed_down_encountered_up,absolute_gap_rank_sum
+fixed_higher,15,199.0641,-105.6708,10,8,2,0,164
+encountered_higher,4,-26.5247,10.4078,1,2,0,1,26

@@ -1,0 +1,110 @@
+catalog,environment,display,slots,category,analyses
+1,snakes_1v1,Snake 1v1,2,CP,S T E A
+2,reversi_1v1,Reversi 1v1,2,CP,C T E
+3,gobang_1v1,Gobang 1v1,2,CP,T E R A
+4,sokoban_2p,sokoban_2p,1,SA,
+5,snakes_5p,snakes_5p,1,SA,S
+6,snakes_3v3,Snake 3v3,2,CP,S H C T E R A
+7,sokoban_1p,sokoban_1p,1,SA,
+8,classic_CartPole-v0,classic_CartPole-v0,1,SA,
+9,classic_CartPole-v1,classic_CartPole-v1,1,SA,
+10,classic_MountainCar-v0,classic_MountainCar-v0,1,SA,
+11,classic_MountainCarContinuous-v0,classic_MountainCarContinuous-v0,1,SA,
+12,classic_Pendulum-v0,classic_Pendulum-v0,1,SA,
+13,classic_Acrobot-v1,classic_Acrobot-v1,1,SA,
+14,football_11v11_kaggle,football_11v11_kaggle,2,CP,S
+15,MiniWorld-Hallway-v0,MiniWorld-Hallway-v0,1,SA,
+16,MiniWorld-OneRoom-v0,MiniWorld-OneRoom-v0,1,SA,
+17,MiniWorld-OneRoomS6-v0,MiniWorld-OneRoomS6-v0,1,SA,
+18,MiniWorld-OneRoomS6Fast-v0,MiniWorld-OneRoomS6Fast-v0,1,SA,
+19,MiniWorld-TMaze-v0,MiniWorld-TMaze-v0,1,SA,
+20,MiniWorld-TMazeLeft-v0,MiniWorld-TMazeLeft-v0,1,SA,
+21,MiniWorld-TMazeRight-v0,MiniWorld-TMazeRight-v0,1,SA,
+22,MiniGrid-DoorKey-16x16-v0,MiniGrid-DoorKey-16x16-v0,1,SA,
+23,MiniGrid-MultiRoom-N6-v0,MiniGrid-MultiRoom-N6-v0,1,SA,
+24,MiniGrid-Dynamic-Obstacles-16x16-v0,MiniGrid-Dynamic-Obstacles-16x16-v0,1,SA,
+25,ParticleEnv-simple,ParticleEnv-simple,1,SA,
+26,ParticleEnv-simple_adversary,ParticleEnv-simple_adversary,2,CO,
+27,ParticleEnv-simple_crypto,ParticleEnv-simple_crypto,2,CO,
+28,ParticleEnv-simple_push,ParticleEnv-simple_push,2,CO,
+29,ParticleEnv-simple_reference,ParticleEnv-simple_reference,1,SA,
+30,ParticleEnv-simple_speaker_listener,ParticleEnv-simple_speaker_listener,1,SA,
+31,ParticleEnv-simple_spread,ParticleEnv-simple_spread,1,SA,
+32,ParticleEnv-simple_tag,ParticleEnv-simple_tag,2,CO,a
+33,ParticleEnv-simple_world_comm,ParticleEnv-simple_world_comm,2,CO,
+34,football_11_vs_11_stochastic,GRF 11v11,2,CP,S H C T E R a
+35,overcookedai-cramped_room,overcookedai-cramped_room,2,CP,
+36,overcookedai-asymmetric_advantages,overcookedai-asymmetric_advantages,2,CP,
+37,overcookedai-coordination_ring,overcookedai-coordination_ring,2,CP,
+38,overcookedai-forced_coordination,overcookedai-forced_coordination,2,CP,
+39,overcookedai-counter_circuit,overcookedai-counter_circuit,2,CP,
+40,magent-battle_v3-12v12,magent-battle_v3-12v12,2,CO,
+41,magent-battle_v3-20v20,magent-battle_v3-20v20,2,CO,
+42,gridworld,gridworld,1,SA,
+43,cliffwalking,cliffwalking,1,SA,
+44,snakes_2p,snakes_2p,1,SA,S
+45,smarts-loop,smarts-loop,1,SA,
+46,sc2-MoveToBeacon,sc2-MoveToBeacon,1,SA,
+47,olympics-running,Olympics Running,2,CP,S T E R A
+48,smarts-cloverleaf,smarts-cloverleaf,1,SA,
+49,smarts-figure_eight,smarts-figure_eight,1,SA,
+50,smarts-minicity,smarts-minicity,1,SA,
+51,smarts-straight,smarts-straight,1,SA,
+52,smarts-zoo_intersection,smarts-zoo_intersection,1,SA,
+53,smarts-ngsim-partial,smarts-ngsim-partial,1,SA,
+54,smarts-ngsim,smarts-ngsim,1,SA,
+55,robotics_FetchPickAndPlace,robotics_FetchPickAndPlace,1,SA,
+56,robotics_HandManipulateBlock,robotics_HandManipulateBlock,1,SA,
+57,robotics_HandManipulatePen,robotics_HandManipulatePen,1,SA,
+58,sc2-CollectMineralShards,sc2-CollectMineralShards,1,SA,
+59,sc2-FindAndDefeatZerglings,sc2-FindAndDefeatZerglings,1,SA,
+60,sc2-DefeatRoaches,sc2-DefeatRoaches,1,SA,
+61,sc2-DefeatZerglingsAndBanelings,sc2-DefeatZerglingsAndBanelings,1,SA,
+62,sc2-Simple64,sc2-Simple64,2,CP,
+63,chessandcard-go_v4,chessandcard-go_v4,2,CP,
+64,chessandcard-chess_v3,chessandcard-chess_v3,2,CP,
+65,chessandcard-checkers_v3,chessandcard-checkers_v3,2,CP,
+66,chessandcard-mahjong_v3,chessandcard-mahjong_v3,4,ST,
+67,chessandcard-texas_holdem_v3,chessandcard-texas_holdem_v3,2,CP,
+68,chessandcard-texas_holdem_no_limit_v3,chessandcard-texas_holdem_no_limit_v3,2,CP,
+69,chinesechess,chinesechess,2,CP,
+70,Logistics_Transportation,Logistics_Transportation,1,SA,
+71,football_5v5_malib,GRF 5v5,2,CP,S T E A
+72,olympics-tablehockey,Olympics Table Hockey,2,CP,S T E
+73,olympics-football,Olympics Football,2,CP,S C T E R a
+74,olympics-wrestling,Olympics Wrestling,2,CP,S T E R A
+75,olympics-billiard,olympics-billiard,2,CP,S
+76,ParticleEnv-simple-continuous,ParticleEnv-simple-continuous,1,SA,
+77,ParticleEnv-simple_adversary-continuous,ParticleEnv-simple_adversary-continuous,2,CO,
+78,ParticleEnv-simple_crypto-continuous,ParticleEnv-simple_crypto-continuous,2,CO,
+79,ParticleEnv-simple_push-continuous,ParticleEnv-simple_push-continuous,2,CO,
+80,ParticleEnv-simple_reference-continuous,ParticleEnv-simple_reference-continuous,1,SA,
+81,ParticleEnv-simple_speaker_listener-continuous,ParticleEnv-simple_speaker_listener-continuous,1,SA,
+82,ParticleEnv-simple_spread-continuous,ParticleEnv-simple_spread-continuous,1,SA,
+83,ParticleEnv-simple_tag-continuous,ParticleEnv-simple_tag-continuous,2,CO,
+84,ParticleEnv-simple_world_comm-continuous,ParticleEnv-simple_world_comm-continuous,2,CO,
+85,olympics-curling,Olympics Curling,2,CP,S a
+86,delivery_two_agents,Delivery 2 Agents,2,CP,T E R
+87,Logistics_Transportation2,Logistics_Transportation2,1,SA,
+88,olympics-integrated,Olympics Integrated,2,CP,S H C T E R a
+89,wilderness-navigation,wilderness-navigation,1,SA,
+90,chessandcard-leduc_holdem_v3,Leduc hold'em,2,CP,T
+91,revive-refrigerator,revive-refrigerator,1,SA,
+92,finrl-stocktrading,finrl-stocktrading,1,SA,
+93,olympics-billiard-competition,olympics-billiard-competition,2,CP,S
+94,fourplayers_nolimit_texas_holdem,fourplayers_nolimit_texas_holdem,4,ST,
+95,bridge,bridge,4,ST,
+96,gym_Hopper-v2,gym_Hopper-v2,1,SA,
+97,gym_HalfCheetah-v2,gym_HalfCheetah-v2,1,SA,
+98,overcookedai-integrated,overcookedai-integrated,2,CP,
+99,taxing_gov,taxing_gov,1,SA,
+100,taxing_household,taxing_household,4,ST,
+101,taxing_gov_comp,taxing_gov_comp,1,SA,
+102,taxing_household_comp,taxing_household_comp,4,ST,
+103,overcookedai-integrated2,overcookedai-integrated2,2,CP,
+104,kafang_stock,kafang_stock,1,SA,
+105,prisoners_dilemma_in_the_matrix__repeated_scenarios,PD in the Matrix (repeated scenarios),1,SA,
+106,prisoners_dilemma_in_the_matrix__repeated,PD in the Matrix (repeated),2,CP,
+107,taxing_gov_heter,taxing_gov_heter,1,SA,
+108,taxing_household_heter,taxing_household_heter,1,SA,
+109,logistics_supply_chain,logistics_supply_chain,2,CP,

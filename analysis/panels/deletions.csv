@@ -1,0 +1,7 @@
+unit,measure,cases,min_mean_pp,max_mean_pp,positive_means
+user,fixed,19,6.700942,13.482092,19
+user,encountered,19,-7.098852,-0.967997,0
+user,gap,19,12.079746,15.881949,19
+game,fixed,6,-0.914998,14.396917,5
+game,encountered,6,-9.655992,-0.967997,0
+game,gap,6,8.740995,17.967572,6

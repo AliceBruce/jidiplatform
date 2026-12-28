@@ -1,0 +1,3 @@
+panel,n_users,decline_n,became_gain,smaller_loss,larger_loss,sign_agrees_all,positive_gap_all,fixed_gains_all,mean_fixed_change_pp,mean_encountered_change_pp
+registered,19,9,2,5,2,16,15,11,9.08102,-5.01384
+all_shared,19,9,1,6,2,18,15,11,9.21087,-5.01384

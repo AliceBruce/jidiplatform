@@ -1,133 +1,52 @@
-# Living Benchmark Artifact (Anonymous Supplement)
+# Jidi · A living benchmark for continuous MARL evaluation
 
-> **Paper**: *Platform X: A Living Benchmark for Continuous Multi-Agent Reinforcement Learning Evaluation*
-> **Track**: AAMAS 2027 Research Paper Track (double-blind)
+**AAMAS 2027 Findings** · [Technical appendix](appendix.pdf) · [Study protocol](PROTOCOL.md) · [Analysis guide](analysis/README.md) · [Data terms](DATA-LICENSE.md)
 
-This repository contains the data and analysis scripts supporting the empirical results in the paper. All reported statistics can be independently verified from these files.
+Changing opponents can change a policy's rank even when the policy stays fixed. A falling score can also hide a gain against shared opponents. This repository lets you test these two questions separately with derived data from Jidi.
 
-## Repository Structure
+This release accompanies *Jidi: A Living Benchmark for Continuous Multi-Agent Reinforcement Learning Evaluation* by Ruizhi Zhang, Sa Wu, Qirui Mi, Chen Wang, Shu Lin and Haifeng Zhang. Use the snapshot for the cited commit or download its source ZIP. The published study uses different subsets of the 109 environments in the [catalog](analysis/structure/data/catalog.csv).
 
-```
-data/
-  tau/                          Per-environment payoff matrices + Hodge τ values
-    tau_ge20.csv                Main table: τ, n, Elo convergence (13 environments, Table 3)
-    aging_snapshots.csv         Pool growth snapshots (GRF 9→32, Olympics +6%)
-    env{N}.json                 Win-rate matrices (complete-subset criterion, ≥10 matches/pair)
-  controlled_snake/             §4.2 Controlled vintage-vs-size experiment (Snake 3v3, Table 4)
-    summary.json                Spearman ρ, inversion %, top-k for old vs recent pools
-    decay_results.json          Time-gap decay analysis (frozen vs living pool comparison)
-    method.json                 Experimental design parameters
-    target_rank_shifts.csv      Per-policy rank shifts (submission 11449: #13→#7)
-    opponent_leave_out_diagnostic.csv  16/16 leave-one-out checks (all favor recent)
-  controlled_grf_olympics/      §4.2 Controlled experiments (GRF + Olympics, Table 4)
-    matrices_{A,B,C}.json       Win-rate matrices for each cohort (gap 6/12 months)
-    cohorts.json                Cohort definitions and pool compositions
-    validation.json             Validation checks
-    opponent_sensitivity.csv    GRF 12-mo: 16/16 leave-one-out Δρ>0
-  anchor/                       §4.3 Anchor sub-study (Table 5, Fig. 5)
-    summary.csv                 Strict/relaxed criterion results (+9.1 vs −5.0 pp)
-    anchor_registry.csv         Per-user details (19 users, 6 environments)
-    endpoint_opponents.csv      Long-lived anchor opponent definitions
-  exp7/                         §4.1, Table 3 Elo convergence column
-    exp7_dynamics.csv           Per-environment Elo convergence ρ
-    exp7_regression_results.json  τ–complexity regression (OLS)
-    exp7_power_analysis.json    Statistical power analysis
-  exp8/                         §6.2 User learning dynamics
-    exp8_user_learning_curves.csv  Per-user learning trajectories (411 trajectories, 376 users)
-    exp8_retention_analysis.csv    30/60/90-day retention rates
-    exp8_learning_curves.png       Low/Mid/High tier learning curve visualization
-    exp8_retention.png             Retention rate bar chart
-  exp6/                         §6.1 Competition ecosystem analysis
-    exp6_level_summary.json     Competition level statistics
-    exp6_comp_vs_baseline.json  Competition vs baseline comparison
-    exp6_competition_timeline.csv  Competition timeline data
-    exp6_window_stats.csv       Windowed statistics
-  case_study/                   Case study visualization data
-  platform_stats/               §3 Operational audit + §4 platform scale
-    operational_audit_data.md    Full §3.4 performance analysis (15 envs, P50/P95 latency, throughput)
-    2_1_user_info.json          User statistics (6,314 registered, long-tailed)
-    2_2_policy_info.json        Policy version statistics (34,389 versions)
-    2_3_env_info.json           Environment statistics (109 environments)
-    2_5_competition_info.json   Competition statistics (18 international, 361 teams)
-    2_6_freshness_quarterly.csv Pool freshness F(P_t) over quarterly snapshots
+## Run from the repository root
 
-code/
-  recompute_tau.py              Independent τ reproduction from raw matrices (Table 3)
-  plot_dynamics_v3.py           Fig. 3: τ and Elo convergence across 13 environments
-  regen_fig5_anchor.py          Fig. 5: Anchor sub-study visualization
-  analyze_raw_matrices.py       Ranking method robustness (avg WR vs Elo vs α-Rank)
-  plot_pro_figures.py           Platform statistics figures (freshness, growth, learning)
-  plot_decay_v2.py              Decay visualization from controlled experiment data
+With Python 3.12 installed, unzip the snapshot, open its directory and run:
+
+```sh
+python3.12 -m venv .venv
+. .venv/bin/activate
+python -m pip install --only-binary=:all: -r requirements.txt
+python -m pip check
+python reproduce.py
 ```
 
-## Reproduction
+On Windows, create the environment with `py -3.12 -m venv .venv` and use `.venv\Scripts\python.exe` in place of `python` without the activation step. Installing dependencies requires network access or a wheel cache. The full analysis then runs offline on CPU. It requires neither a Jidi account nor a database connection.
 
-### Requirements
+The last checks compare results with the numbers in the paper. Look for **PASS Jidi reproduction including five figures.** Find Figures 1, 2, 4 and 5 in `analysis/output/figures/` and Figure 3 in `analysis/output/structure/`, each as PDF and SVG. Regenerated tables are in `analysis/output/replay/` and `analysis/output/structure/`. The remaining checks print numerical summaries. To save them, redirect the command's output to a log file.
 
-```bash
-pip install -r requirements.txt
-```
+| Command | What it checks |
+|---|---|
+| `python reproduce.py --check-files` | SHA-256 digests of release files |
+| `python reproduce.py --quick` | Selected comparisons, paired changes, timing totals and archived replay checks using the standard library |
+| `python reproduce.py --no-figures` | All numeric modules, including regeneration of the six replay plans |
+| `python reproduce.py` | Full numeric run, five vector figures and independent [paper checks](published_checks.py) |
 
-Or with conda:
-```bash
-conda install numpy scipy matplotlib pandas
-```
+Each run validates the manifest and uses a fresh temporary workspace. For a new experiment, modify a separate copy and call its module directly using the [analysis guide](analysis/README.md). The release runner checks the original snapshot.
 
-### Key numerical checks
+## What can I reproduce?
 
-**Table 3 (τ values):**
-```bash
-python3 code/recompute_tau.py --data-dir data/tau
-```
-Expected output: All 13 environments PASS (τ matches `tau_ge20.csv` to 1e-6).
+| Question | Inputs and calculation | Paper |
+|---|---|---|
+| Which opponents were available and how quickly did the service respond? | [Weekly counts](analysis/weeks/README.md), [recency snapshots](analysis/data/recency.csv) and [timing counts](analysis/data/timing_summary.csv). Recalculate pooled totals and plot the archived time series. | Fig. 2, S1, S8 |
+| How much does changing opponents alter fixed targets' rankings? | [Six controlled designs](analysis/ranking/README.md). Recompute rank agreement, strict reversals, deletions, bootstrap intervals, Elo and crossed scoring rules. [Historical cohorts](analysis/data/periods.csv) are summaries. | F1–F2, Tables 2–3, S2, S9–S10 |
+| What does the cyclic share measure? | [13 payoff matrices](analysis/structure/README.md). Recompute Hodge shares, sampling sensitivity, event exclusions and the relation to 12 archived Elo correlations. The separate two-block check starts from rank pairs. | Fig. 3, S7, S11 |
+| Did a frozen pool lose agreement after selection? | [Eight-environment replay](analysis/replay/README.md). Rerun 77 overlapping windows under four paired conditions using stored draws, test equal durations, end-date restrictions and repeated populations. | F3, Table 4, Fig. 4, S3–S4 |
+| Did a policy revision help against the same opponents? | [19 paired revisions](analysis/panels/paired/README.md). Check direction counts and paired changes from rounded differences, reproduce three-opponent resampling from centered values and compare [eligibility rules](analysis/panels/README.md) using grouped summaries. | F4, Fig. 5, S5–S6 |
 
-**Fig. 3 (τ and Elo convergence):**
-```bash
-python3 code/plot_dynamics_v3.py --tau-csv data/tau/tau_ge20.csv \
-                                  --exp7-csv data/exp7/exp7_dynamics.csv \
-                                  --out figures/exp7_dynamics_v3.png
-```
+**Reading the results.** Figure 1 illustrates the protocol using two examples. Table 2 compares each candidate pool against a separate reference. In the six designs the newer pool leads twice under mean scoring. Table 4 measures change since selection. Figure 4 varies cyclic amplitude and admission in the same populations. The average initial gap grows in all eight environments when the full cyclic component is restored. Its subsequent increase is larger in four. In Figure 5, the shared-opponent estimate is higher in 15 of 19 pairs, while the two estimates agree in direction for 16. Overlapping windows and shared opponents preclude treating all rows as independent observations.
 
-**Fig. 5 (anchor study):**
-```bash
-python3 code/regen_fig5_anchor.py --summary data/anchor/summary.csv \
-                                    --out figures/anchor_study_v5.png
-```
+## Scope and reuse
 
-**All figures:**
-```bash
-python3 code/plot_pro_figures.py
-python3 code/plot_decay_v2.py
-```
+The release starts with selected cohorts, payoff matrices, draw plans, rounded changes and aggregated service records. It excludes account and submission identifiers, credentials, individual game logs and historical match schedules. The original cohort selection, individual service delays, expanded per-user opponent lists and original Elo update order cannot be recovered here. Figure 3 reuses archived Elo estimates. S11 is a separate check. No claim of access to 11 million raw records is implied. These limits apply to this release tree. Earlier commits precede this release and fall outside its licensing and data scope.
 
-### Key values to verify
+Random inputs and numeric tolerances are documented by module. For the paper's typography set `LIBERTINE_DIR` to a directory with `LinLibertine_R.otf` and `LinLibertine_RB.otf`. The Matplotlib fallback is STIXGeneral. Fonts and PDF metadata can vary across systems. Checks use numerical agreement and valid figure exports.
 
-From `data/tau/tau_ge20.csv` (paper Table 3):
-
-| Environment | τ | n | Elo ρ |
-|-------------|---|---|-------|
-| snakes_1v1 | 0.125 | 148 | 0.999 |
-| snakes_3v3 | 0.125 | 121 | 0.999 |
-| olympics-integrated | 0.165 | 38 | 0.997 |
-| football_11v11 | 0.175 | 25 | 0.998 |
-| reversi_1v1 | 0.483 | 83 | 0.999 |
-
-From `data/anchor/summary.csv` (paper Table 5):
-- Strict criterion (≥5 anchors): +9.1 pp gap, p=0.004
-- Relaxed criterion (≥3 anchors): +6.2 pp gap, p<0.001
-
-From `data/controlled_snake/summary.json` (paper Table 4):
-- Recent pool ρ=0.933 vs Old pool ρ=0.856
-- 15/15 rank inversions favor recent pool
-
-## Notes
-
-- All τ values are computed via Hodge decomposition: τ = ||A_C||²_F / ||A||²_F where A = 2W-1
-- Payoff matrices use the complete-subset criterion (≥10 matches per pair, ≥20 users)
-- User tiers (Low/Mid/High) in exp8 are computed by terciles of final_winrate
-
-## Anonymization
-
-- No user IDs, submission IDs, or timestamps are included
-- All data are aggregated statistics (win-rate matrices, summary statistics)
-- Platform name is anonymized as "Platform X" in the paper
+Please cite the paper and the exact commit you used. See [citation metadata](CITATION.cff), [MIT code license](LICENSE), [CC BY 4.0 data attribution and exclusions](DATA-LICENSE.md) and [research tool disclosure](analysis/AI-METHODS.md).

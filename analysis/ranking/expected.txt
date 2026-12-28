@@ -1,0 +1,70 @@
+Delta = agreement(recent, reference) - agreement(older, reference)
+Elo columns: archived median and counts, redrawn median and counts.
+Counts: recent leads / ties / older leads. M = mean, A = alpha-Rank.
+In each pair of letters the candidate rule precedes the reference rule.
+
+1. Snake 3v3   targets 15   pool size 20
+  Target bootstrap  10000/10000 valid  [-0.067800, +0.320000]
+  Snake 10-of-20 pairs  34134779536  recent leads 89.78%  q025/median/q975  -0.042238 +0.078477 +0.180881
+  Elo K=32     +0.082143  1871/16/113    +0.082143  1836/17/147
+  Elo K=16     +0.085714  1952/8/40    +0.085714  1961/5/34
+  Elo K=64     +0.078571  1759/27/214    +0.078571  1761/22/217
+  Intensity      MM          AM          MA          AA
+  alpha=0.1    +0.077112   -0.005362   +0.107499   +0.028571
+  alpha=0.5    +0.077112   -0.035746   +0.091546   +0.128571
+  alpha=1.0    +0.077112   -0.087578   +0.077324   +0.064286
+
+2. GRF 11v11   targets 8   pool size 3
+  Target bootstrap  9761/10000 valid  [-0.252287, +0.342481]
+  Elo K=32     +0.190476  1802/89/109    +0.190476  1811/78/111
+  Elo K=16     +0.142857  1727/110/163    +0.166667  1739/102/159
+  Elo K=64     +0.238095  1857/60/83    +0.238095  1873/49/78
+  Intensity      MM          AM          MA          AA
+  alpha=0.1    +0.049301   +0.049301   +0.049301   +0.049301
+  alpha=0.5    +0.049301   +0.049301   +0.049301   +0.049301
+  alpha=1.0    +0.049301   +0.029836   +0.049301   +0.029836
+
+3. GRF 11v11   targets 8   pool size 5
+  Target bootstrap  9997/10000 valid  [-0.279817, +0.186267]
+  Elo K=32     +0.142857  1780/88/132    +0.142857  1781/102/117
+  Elo K=16     +0.071429  1564/209/227    +0.071429  1571/197/232
+  Elo K=64     +0.190476  1854/59/87    +0.190476  1848/73/79
+  Intensity      MM          AM          MA          AA
+  alpha=0.1    -0.011681   +0.006409   -0.011681   +0.006409
+  alpha=0.5    -0.011681   +0.006409   -0.011681   +0.006409
+  alpha=1.0    -0.011681   -0.041210   -0.011681   -0.041210
+
+4. Olympics Integrated   targets 8   pool size 3
+  Target bootstrap  9960/10000 valid  [-0.231016,  0.000000]
+  Elo K=32     -0.023810  730/222/1048    -0.023810  744/211/1045
+  Elo K=16     -0.023810  699/196/1105    -0.023810  701/241/1058
+  Elo K=64     -0.023810  770/206/1024     0.000000  812/198/990
+  Intensity      MM          AM          MA          AA
+  alpha=0.1    -0.031617   -0.076559   -0.031617   -0.076559
+  alpha=0.5    -0.031617   -0.127598   -0.019118   -0.051039
+  alpha=1.0    -0.031617   -0.153118   -0.019118   -0.025520
+
+5. Reversi   targets 9   pool size 23
+  Delete one target  [-0.047619,  0.000000]
+  Elo K=32     +0.033333  1200/160/640    +0.033333  1227/174/599
+  Elo K=16     +0.016667  1016/387/597     0.000000  998/406/596
+  Elo K=64     +0.033333  1109/99/792    +0.033333  1141/85/774
+  Intensity      MM          AM          MA          AA
+  alpha=0.1    -0.033333   +0.033333    0.000000   +0.066667
+  alpha=0.5    -0.033333   -0.233333   -0.033333   -0.450000
+  alpha=1.0    -0.033333   -0.233333    0.000000   -0.550000
+
+6. Olympics Football   targets 8   pool size 8
+  Delete one target  [-0.214286, +0.035714]
+  Football 8-of-11 pools  recent leads 35/165
+  Elo K=32     -0.119048  77/26/1897    -0.119048  89/30/1881
+  Elo K=16     -0.119048  0/0/2000    -0.119048  4/0/1996
+  Elo K=64     -0.119048  266/84/1650    -0.119048  276/96/1628
+  Intensity      MM          AM          MA          AA
+  alpha=0.1    -0.119048   -0.119048   -0.119048   -0.119048
+  alpha=0.5    -0.119048   +0.023810   -0.119048   +0.023810
+  alpha=1.0    -0.119048   +0.119048   +0.047619   +0.190476
+Candidates only: 8 reversed choices and 0 ties in 18 comparisons.
+Reference only: 1 reversed choices and 2 ties in 18 comparisons.
+All pools: 5 reversed choices and 0 ties in 18 comparisons.
+Archived Elo and crossed-rule comparisons match the supplied tables.

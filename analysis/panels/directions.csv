@@ -1,0 +1,7 @@
+encountered,fixed,gap_sign,users
+down,down,negative,2
+down,down,positive,5
+down,up,positive,2
+up,down,negative,1
+up,up,negative,1
+up,up,positive,8
