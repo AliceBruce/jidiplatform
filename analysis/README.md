@@ -14,6 +14,8 @@ Run commands from this directory. Files are local and no service login is needed
 
 ```sh
 python3 run.py
+python3 reference_deletions.py
+python3 periods/periods.py
 python3 panels/run.py
 python3 panels/paired/rebuild.py --no-figure
 python3 reading_checks.py
@@ -34,6 +36,8 @@ Run `python3 reading_checks.py` to check the examples below with the standard li
 
 **Which pool better matches the reference?** Under mean scoring, the newer pool led in Snake 3v3 and in GRF 11v11 with three opponents per pool. The older pool led in the other four designs (Table 2). Both GRF designs share targets. The [structure checks](structure/README.md) match Reversi and Olympics Football to the complete matrices that supply their cyclic shares in Table S7. The first four designs use separately selected samples.
 
+**How sensitive is the choice to the reference?** The [period comparison](periods/README.md) changes reference weights on a fixed list of Integrated opponents. The older pool leads when each opponent receives equal weight. The recent pool leads when each period receives equal weight. This switch persists under all 20 single-target omissions. In separate designs with a held-out reference, [Table S2](ranking/README.md#held-out-reference-deletions) varies its membership one opponent at a time. The older pool retains the lead in all ten Integrated checks. In Reversi, nine of 25 omissions give the recent pool the lead.
+
 **When did disagreement arise?** Table 4 measures the change from baseline with empirical payoffs and full admission. Figure 4 measures how that change responds to restoring the full cyclic component, averaging over both admission settings. In the main replay the first quantity was positive in five environments and the second in four. Giving each environment equal weight, restoring the cyclic component increased initial and final disagreement by 0.13757 and 0.13902 on average (Table S4). Subtraction before rounding gives a mean effect of +0.00146 on the change over time. [Olympics Football](replay/README.md) shows how a greater increase in the initial gap than in the final gap can produce this difference.
 
 **How much do the estimates differ when they agree on direction?** For the 16 revisions where the two changes in Figure 5 had the same sign, the median absolute difference was about 11 percentage points. The [calculation using rounded changes](panels/paired/README.md) describes this subset of the 19 registered pairs. Including all shared opponents expands 11 panels and raises direction agreement to 18 of 19. Two of the three sign changes under the registered rule ended close to zero (+1.03 and −0.12 percentage points on the panel).
@@ -51,13 +55,13 @@ Run `python3 reading_checks.py` to check the examples below with the standard li
 | [Examples and direct change](reading_checks.py) | The Snake ranks, panel coverage in Figure 1, 23 snapshots for Figure 2, all of Table 4 including the Delivery and Integrated example, and the aggregate check using all shared opponents |
 | [Weekly counts](weeks/README.md) | Complete calendar weeks for the submission comparison in Appendix Section 1.2, with coverage and yearly sensitivity checks |
 | [Quick checks](main-comparisons.md) | Direct and reference agreement for the six designs in Table 2, strict reversals and ties (S2), small-pool deletions (Table 3), environment-level replay contrasts and the 19-user aggregate signed-rank test |
-| [Ranking](ranking/README.md) | Target bootstrap ranges (Table 2), Elo and crossed scoring rules (S10), Snake subsets and the two higher-cyclic-share cases |
+| [Ranking](ranking/README.md) | Target bootstrap ranges (Table 2), held-out reference deletions (S2), Elo and crossed scoring rules (S10), Snake subsets and the two higher-cyclic-share cases |
 | [Structure](structure/README.md) | The 109-entry catalog, 13 matrices, event exclusions, match-depth checks, a [scoring audit](structure/outcome_audit.md) and the [two-block comparison](elo/README.md) for Figure 3 and S7, S8 and S11. |
 | [Replay](replay/README.md) | Tables S3–S4, four paired conditions in 77 windows, eight environments, six draw plans, the window-end restriction, 36 distinct populations and the two examples by duration |
 | [Panels](panels/README.md) | Tables S5–S6, the earlier and later reference differences, the six [direction counts](panels/directions.csv) for Figure 5, [expansion to all shared opponents](panels/panel_comparison.csv), the restriction to competitive catalog entries, aggregate signed-rank calculations and limits from 10,000 joint panel draws |
 | [Figures](figures.py) | The workflow, recency curves and ablation contrasts in Figures 1, 2 and 4. The structure module draws Figure 3. [Figure 5](panels/paired/README.md) uses rounded changes and can be regenerated without the original scores |
 
-The [period study](periods/README.md) supplies the coverage masks and centered means for Table S9. Run `python3 periods/periods.py` for both thresholds, three reference definitions, ties and reversals. See `output/periods/s9.csv` and `output/periods/coverage.csv`. See the [evidence index](EVIDENCE.md) for the inputs to all five figures and 15 tables.
+The [period study](periods/README.md) supplies the coverage masks and centered means for Table S9. Run `python3 periods/periods.py` for both thresholds, three reference definitions, ties and reversals. Its three CSV files in `output/periods/` also cover single-target omissions with fixed Integrated opponent lists. See the [evidence index](EVIDENCE.md) for the inputs to all five figures and 15 tables.
 
 The [workflow inputs](data/framework.json) store pool counts and ranks for the two examples in Figure 1. The three illustrated targets come from the same Snake comparison as the largest rank gain and exclude the policy that moved from 13th to 7th. The lower row uses a separate revision study. The ten shared opponents cover 10 of 12 earlier and 10 of 25 later opponent versions. A registered anchor must predate the earlier submission. The broader comparison using all shared opponents permits later arrivals.
 

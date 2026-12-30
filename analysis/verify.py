@@ -44,6 +44,7 @@ if __name__=='__main__':
     if not __debug__: raise RuntimeError('Run without Python optimization so that assertions stay enabled.')
     (ROOT/'output').mkdir(exist_ok=True)
     call('run.py')
+    call('reference_deletions.py')
     call('weeks/run.py')
     call('panels/run.py')
     call('panels/paired/rebuild.py', *(['--no-figure'] if args.no_figures else []))

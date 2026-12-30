@@ -22,14 +22,15 @@ def verify_files():
             raise SystemExit(f"Checksum failed: {name}. Start with a fresh copy of this version.")
         seen.add(name)
     if not {"analysis/verify.py", "analysis/replay/inputs/draws.npz",
+            "analysis/data/ranking.json", "analysis/reference_deletions.py", "analysis/periods/periods.py",
             "analysis/ranking/draws.npz", "analysis/periods/periods.json",
             "analysis/elo/updates.csv", "analysis/structure/data/expected.csv",
             "CITATION.cff", "README.md", "CHANGES.md", "published_checks.py", "appendix.pdf"} <= seen:
         raise SystemExit("Incomplete release manifest.")
-    if ('version: "1.2.0"' not in (ROOT/"CITATION.cff").read_text(encoding="utf8").splitlines()
-            or "## Version 1.2.0" not in (ROOT/"README.md").read_text(encoding="utf8").splitlines()):
-        raise SystemExit("Expected the paper companion release 1.2.0.")
-    print(f"PASS {len(seen)} release file checksums. Jidi 1.2.0.", flush=True)
+    if ('version: "1.3.0"' not in (ROOT/"CITATION.cff").read_text(encoding="utf8").splitlines()
+            or "## Version 1.3.0" not in (ROOT/"README.md").read_text(encoding="utf8").splitlines()):
+        raise SystemExit("Expected the paper companion release 1.3.0.")
+    print(f"PASS {len(seen)} release file checksums. Jidi 1.3.0.", flush=True)
     return seen
 
 
@@ -69,7 +70,7 @@ def main():
         def run(*parts):
             subprocess.run([sys.executable, "-B", *parts], check=True, env=env, cwd=work)
         if args.quick:
-            for name in ("run.py", "service_checks.py", "panels/run.py",
+            for name in ("run.py", "reference_deletions.py", "service_checks.py", "panels/run.py",
                          "reading_checks.py", "evidence_checks.py", "periods/periods.py", "replay/duration.py"):
                 run("analysis/" + name)
             run("analysis/panels/paired/rebuild.py", "--no-figure")

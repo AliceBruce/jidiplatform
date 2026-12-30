@@ -27,6 +27,20 @@ def rho(x, y):
     return sum(i*j for i, j in zip(u, v)) / den
 
 
+def drop_targets(scores, old_n, recent_n):
+    """Re-rank Integrated after each target deletion, retaining both opponent lists."""
+    for i in range(len(scores)):
+        kept = scores[:i] + scores[i+1:]
+        left, right = map(midranks, zip(*kept))
+        ref = midranks([(x*old_n + y*recent_n)/(old_n + recent_n) for x,y in kept])
+        balanced = midranks([mean(row) for row in kept])
+        d = rho(right, ref) - rho(left, ref)
+        e = rho(right, balanced) - rho(left, balanced)
+        yield dict(omitted_target=i+1, targets=len(scores)-1,
+                   old_opponents=old_n, recent_opponents=recent_n,
+                   delta_pooled=d, delta_equal_period=e, old_to_recent=int(d < 0 < e))
+
+
 def evaluate(d, minimum):
     bins = d["period_n"]
     assert len(bins) == 6 and sum(bins) == d["accounts"]
@@ -128,14 +142,14 @@ def save(path, rows):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, default=ROOT.parent/"output"/"periods",
-                        help="Directory for s9.csv and coverage.csv")
+                        help="Directory for S9, coverage and Integrated deletion CSV files")
     args = parser.parse_args()
     if not __debug__:
         parser.error("Keep Python assertions enabled.")
     items = json.loads((ROOT/"periods.json").read_text(encoding="utf-8"), parse_float=Fraction)
     assert sorted((d["catalog"], d["env"]) for d in items) == [
         (6, "Snake 3v3"), (34, "GRF 11v11"), (88, "Olympics Integrated")]
-    coverage, results = [], []
+    coverage, results, omissions = [], [], []
     for d in items:
         print(f"{d['env']}: submissions {d['submissions']}, passed {d['passed']}, "
               f"accounts {d['accounts']}, period counts {d['period_n']}")
@@ -156,11 +170,17 @@ def main():
                 old, recent = rows
                 assert old["rho_pooled"] > recent["rho_pooled"]
                 assert old["rho_equal_period"] < recent["rho_equal_period"]
+                omissions = list(drop_targets(d["contrasts"][str(n)],
+                                              old["opponents"], recent["opponents"]))
+                assert len(omissions) == 20 and all(r["old_to_recent"] for r in omissions)
+                assert round(min(r["delta_equal_period"] for r in omissions), 6) == .001424
             coverage.append(summary)
             results.extend(rows)
     args.out.mkdir(parents=True, exist_ok=True)
     save(args.out/"s9.csv", results)
     save(args.out/"coverage.csv", coverage)
+    save(args.out/"integrated_target_deletions.csv", omissions)
+    print("Table S9 | All 20 Integrated target deletions preserve the switch on fixed opponent lists.")
     print("Table S9 | Recovered nine pooled comparisons, nine exclusion checks and two insufficient-coverage cases.")
     print("Table S9 | Checked equal-period weights, local ties and strict reversals for all nine rows.")
 

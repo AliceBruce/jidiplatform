@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "Please cite the Jidi paper and identify the artifact version used in your study."
 type: software
 title: "Jidi: Technical Appendix and Replication Guide"
-version: "1.2.0"
+version: "1.3.0"
 repository-code: "https://github.com/AliceBruce/jidiplatform"
 authors:
   - family-names: Zhang

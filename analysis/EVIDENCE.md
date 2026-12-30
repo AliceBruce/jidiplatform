@@ -1,4 +1,4 @@
-# Reproduction boundaries for version 1.2.0
+# Reproduction boundaries for version 1.3.0
 
 Run `python reproduce.py` at the release root with the pinned dependencies. All paths below start in `analysis/`. The runner creates a temporary working directory and validates the inputs before computing. It checks figure data and the corresponding exports. The paper's LaTeX tables are typeset separately.
 
@@ -8,12 +8,12 @@ Run `python reproduce.py` at the release root with the pinned dependencies. All 
 |---|---|---|
 | Figure 1, Table 1 | `figures.py`, `reading_checks.py`, `data/framework.json` | The schematic and two study examples. Movements and set sizes are checkable. Tracking one version across studies requires restricted version mappings. Table 1 is a protocol. |
 | Figure 2, S1 | `service_checks.py`, `evidence_checks.py`, `reading_checks.py`, `weeks/run.py` | Totals from 15 service strata and 23 dated snapshots. The author audit matched all 69 shares to the latest submission per account and environment. Recreating individual delays, deduplication and delay quantiles requires the private logs. |
-| Tables 2–3, S2, S10 | `ranking/run.py`, `data/ranking.json`, `data/date_centers.csv` | Six selected sets of matrices, stored draw orders and the two middle order statistics of dates in each pool. Both pools have the same arbitrary time origin within a design. An odd-size pool repeats the central day. Design order is Snake, A, C, B, Reversi, Football. |
+| Tables 2–3, S2, S10 | `run.py`, [reference deletions](ranking/README.md#held-out-reference-deletions), `ranking/run.py`, `data/ranking.json`, `data/date_centers.csv` | Six selected sets of matrices, stored draw orders and the two middle order statistics of dates in each pool. Both pools have the same arbitrary time origin within a design. An odd-size pool repeats the central day. S2 drops one held-out column in each of 136 comparisons while holding both candidates and all targets fixed. |
 | Figure 3, S11 | [Block updates](elo/README.md), [structure](structure/README.md) | Net Elo changes rebuild shared-version rankings in two blocks. The 12 points use K=32. The restricted audit reprocessed all 60,000 match outcomes. The public files do not include schedules. |
 | Table 4, Figure 4, S3–S4 | [Replay](replay/README.md), `evidence_checks.py` | Eight matrices, arrival order, 33 baselines, 77 overlapping windows and six draw plans. The entire replay runs from these inputs. The primary plan retains 37,087 of 38,500 draws. The selection of policies and windows from raw submissions is upstream. |
 | Figure 5, S5–S6 | [Panel summaries](panels/README.md), [paired changes](panels/paired/README.md) | Figure 5 uses 19 rounded pairs. Group sums, signs by absolute rank and omitted sums recover the main and extended analyses. No link between individual changes and environment keys is required. The registry is the starting population. |
 | S7–S8 | [Matrices and catalog](structure/README.md), [outcome audit](structure/outcome_audit.md) | Recompute cyclic shares, two calendar-specific matched controls, split-sample estimates and Snake replay target contrasts. The public inputs begin after the coverage search and event linkage. S8 is a classification of environments. |
-| S9 | [Historical cohort comparison](periods/README.md) | Coverage masks and centered period means give the eligible pools, tied and reversed pairs, and agreement for opponent weights, equal period weights and exclusion of the tested cohort. The service audit starts from submissions. The public calculation begins after selection of one version per account. |
+| S9 | [Historical cohort comparison](periods/README.md) | Coverage masks and centered period means give the eligible pools, tied and reversed pairs, and agreement for opponent weights, equal period weights and exclusion of the tested cohort. In Integrated, each of 20 target deletions retains all 19 selected opponents. The service audit starts from submissions. The public calculation begins after selection of one version per account. |
 
 ## Which outcome is used?
 

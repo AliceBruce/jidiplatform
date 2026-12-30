@@ -21,6 +21,11 @@ def check(label, actual, expected):
         raise ValueError(f"{label}: received {actual!r}, expected {expected!r}")
 
 
+def check_gap(label, actual, expected):
+    if not isclose(float(actual), expected, rel_tol=0, abs_tol=1e-12):
+        raise ValueError(f"{label}: received {actual!r}, expected {expected!r}")
+
+
 def rows(path):
     with path.open(encoding="utf-8", newline="") as handle:
         return list(csv.DictReader(handle))
@@ -59,6 +64,13 @@ TABLE2 = {
 
 def table2(root):
     cases = json.loads((root/"data/ranking.json").read_text(encoding="utf-8"))
+    out = root/"output/ranking"
+    designs = rows(out/"reference_deletions.csv")
+    details = rows(out/"reference_deletion_details.csv")
+    def design(row):
+        return row["environment"], int(row["k"])
+    check("S2 designs", sorted(map(design, designs)), sorted(TABLE2))
+    check("S2 reference omissions", len(details), sum(r[1] for r in TABLE2.values()))
     seen = []
     for case in cases:
         n, k, ref = len(case["old"]), len(case["old"][0]), len(case["reference"][0])
@@ -76,8 +88,28 @@ def table2(root):
         actual = (n, ref, round(spearman(old, new), 3), sum(p < 0 for p in products),
                   sum(p != 0 for p in products), round(a, 3), round(b, 3), round(b-a, 3))
         check(f"Table 2 {key}", actual, TABLE2[key])
+
+        # Regenerate all held-out rankings from the unmodified reference rows.
+        summary, = [r for r in designs if design(r) == key]
+        deleted = index([r for r in details if design(r) == key], "omitted_reference")
+        check(f"S2 {key} reference columns", set(deleted), {str(j+1) for j in range(ref)})
+        for row in [summary, *deleted.values()]:
+            check(f"S2 {key} dimensions", (int(row["targets"]), int(row["reference_size"])), (n, ref))
+        values = []
+        for j in range(ref):
+            reranked = [round(fmean(row[:j] + row[j+1:]), 12) for row in case["reference"]]
+            d = spearman(new, reranked) - spearman(old, reranked)
+            d = 0. if abs(d) < 1e-10 else d
+            values.append(d)
+            check_gap(f"S2 {key} deletion {j+1}", deleted[str(j+1)]["delta"], d)
+        for field, value in (("delta_full", b-a), ("delta_min", min(values)), ("delta_max", max(values))):
+            check_gap(f"S2 {key} {field}", summary[field], value)
+        counts = sum(x>0 for x in values), values.count(0), sum(x<0 for x in values)
+        check(f"S2 {key} counts", tuple(int(summary[c]) for c in
+              ("recent_leads", "ties", "older_leads")), counts)
     check("Table 2 designs", sorted(seen), sorted(TABLE2))
     print("PASS Table 2: six designs, pool sizes, strict reversals, rank correlations and leads.")
+    print("PASS S2: verified the full lead, each of 136 reference omissions, counts and ranges.")
 
 
 # Table 4. Windows, observed sizes, turnover (%), initial gap, final gap, change.
@@ -217,7 +249,23 @@ def sensitivity(root):
               int(r["candidate_cells"]),int(r["eligible_targets"]),r["pool_sizes"])
               for r in coverage if r["status"]=="insufficient"}
     check("S9 losses of coverage", failed, {(6,10):(605,4560,13,"0;0;0"),(88,10):(1,1240,0,"0;0")})
-    print("PASS S9: 27 correlations, Integrated switch, GRF ties and both coverage failures.")
+    omissions = index(rows(out / "periods/integrated_target_deletions.csv"), "omitted_target")
+    check("S9 Integrated omissions", set(omissions), {str(i) for i in range(1, 21)})
+    periods = json.loads((root / "periods/periods.json").read_text(encoding="utf-8"))
+    cohort, = [d["contrasts"]["1"] for d in periods if d["catalog"] == 88]
+    for i, record in omissions.items():
+        sample = cohort[:int(i)-1] + cohort[int(i):]
+        older, newer = map(list, zip(*sample))
+        check("S9 fixed lists", tuple(int(record[c]) for c in
+              ("targets", "old_opponents", "recent_opponents")), (19, 15, 4))
+        # Constant scale factors on the two weighted means leave midranks unchanged.
+        for field, a, b in (("delta_pooled", 15, 4), ("delta_equal_period", 1, 1)):
+            ref = [round(a*x + b*y, 12) for x,y in sample]
+            gap = spearman(newer, ref) - spearman(older, ref)
+            check_gap(f"S9 omit target {i} {field}", record[field], gap)
+        check(f"S9 switch after omitting {i}", (int(record["old_to_recent"]),
+              float(record["delta_pooled"]) < 0 < float(record["delta_equal_period"])), (1, True))
+    print("PASS S9: 27 correlations, Integrated switch and 20 target deletions, GRF ties and coverage failures.")
 
     cases = rows(out / "elo/across_environments.csv")
     check("S11 full and leave-one-out", len(cases), 39)

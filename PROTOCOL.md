@@ -14,7 +14,16 @@ Start in the `analysis/` directory. Run `python3 reading_checks.py` to check the
 | Reassess a frozen pool (F3) | Distinguish the final gap from the change since selection in Delivery and Olympics Integrated at each duration. See Appendix Section 3 and Tables S3–S4. | [Draw new pools](analysis/replay/README.md) while preserving arrival order. Vary admission and cyclic amplitude separately. Compare the change in disagreement with the gap at selection. |
 | Report progress (F4) | Reproduce the first and sixth rows of Figure 5 and the median absolute difference among users whose two estimates agree in sign. See Appendix Section 4 and Tables S5–S6. | [Compare rules for choosing fixed reference opponents](analysis/panels/README.md) using grouped counts. Use the rounded changes for the registered anchors to compare decisions at a chosen loss threshold. Rebuilding expanded sets for individual users requires restricted records. |
 
-For prospective monitoring, keep the agreement published at selection. At each checkpoint, score the frozen pool, the initial reference and the current reference on the same targets with one set of payoff estimates using only results available by then. Compare both agreements to isolate changes in reference membership. The replay is retrospective and can use later matches. Appendix Sections 3.1 and 5 explain the distinction.
+For prospective monitoring, fix the weighting rule and keep the agreement published at selection. If the rule changes, record a new baseline. At each checkpoint, score the frozen pool, the initial reference and the current reference on the same targets with one set of payoff estimates using only results available by then. Compare both agreements to isolate changes in reference membership. The replay is retrospective and can use later matches. Appendix Sections 3.1 and 5 explain the distinction.
+
+## Which opponents should define the reference?
+
+1. Specify the population before inspecting the candidates. To represent each eligible opponent equally, weight the period means by their opponent counts. To give each period the same influence, take their arithmetic mean. In both cases aggregate scores before ranking. [Table S9](analysis/periods/README.md) gives both answers for the same matches.
+2. For the controlled comparison, hold out a reference sample disjoint from both candidate pools. Keep target policies, pool sizes and scoring rules fixed. Compare the candidates with one another (F1) and each with the same reference (F2). Keep ties separate from strict reversals.
+3. Remove targets, candidate opponents and reference opponents separately. Record how often the recent pool leads, the two correlations tie or the older pool leads. Reversals indicate where to collect more evidence. Treat deletions as sensitivity checks on a shared sample.
+4. For Integrated, changing a candidate opponent can reverse the choice. All ten single-reference omissions preserve the older pool's lead. For Reversi, deleting a target gives the recent pool at best a tie. It leads after nine of 25 single-reference omissions. A fresh reference is especially informative in the latter case.
+
+From `analysis/`, run `python reference_deletions.py` for Table S2 and `python periods/periods.py` for S9. The historical Integrated comparison and the controlled study use different cohorts. The former uses all selected opponents to define the reference. The latter holds out a separate sample.
 
 ## From the observed association to the replay
 

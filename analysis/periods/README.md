@@ -1,9 +1,10 @@
 # Table S9 and the reference-weight check in Section 4
 
-From the repository root run `python analysis/periods/periods.py`. The script uses the Python standard library. It writes two files under `analysis/output/periods/`. Pass `--out DIR` to choose another directory.
+From the repository root run `python analysis/periods/periods.py`. The script uses the Python standard library. It writes three files under `analysis/output/periods/`. Pass `--out DIR` to choose another directory.
 
 - `coverage.csv` gives six environment-by-threshold checks, including two that fail coverage. `pool_sizes` lists the numbers of common opponents in order of period, separated by semicolons. `covered_cells` counts eligible pairs **before** target filtering and the common-opponent intersection.
 - `s9.csv` gives all nine estimable comparisons. It contains period indices, pool and target counts, day gaps, three Spearman correlations, local tie counts, total target pairs and strict reversals against the opponent-weighted reference. Correlations are saved before rounding for display. The regression tests run after the computation.
+- `integrated_target_deletions.csv` reports one row for each omitted target in the Integrated comparison with a one-match minimum. The one-based row number indexes `contrasts["1"]` in the released input. Each delta is recent minus older agreement under the indicated reference weighting. A 1 in `old_to_recent` marks a strict change from an older lead to a recent lead.
 
 ## What changes when periods receive equal weight?
 
@@ -15,7 +16,9 @@ Can earlier opponents reproduce a ranking of later policies? Each period contrib
 | `rho_excluding` | Same calculation after dropping the period under test | With two periods both exclusions yield the same pairwise correlation. |
 | `rho_equal_period` | Arithmetic mean of s[t,j] across periods | Every period has the same weight. Each opponent within a period shares that weight equally. |
 
-In Olympics Integrated, the older and newer pools contain 15 and 4 opponents. Their agreement with the pooled ranking is .968 and .809 when opponents receive equal weight. Giving each period half of the reference weight changes the correlations to .884 and .927. The newer pool now leads. This sensitivity motivates the separate reference and equal-sized candidate pools in Table 2. It does not establish which weighting describes a particular population better.
+In Olympics Integrated, the older and newer pools contain 15 and 4 opponents. Their agreement with the pooled ranking is .968 and .809 when opponents receive equal weight. Giving each period half of the reference weight changes the correlations to .884 and .927. The newer pool now leads. This switch persists after each of the 20 single-target omissions. For each omission, rerank the remaining 19 targets against the same 15 and 4 opponents and recompute both reference rankings. The smallest recent lead under equal period weights is +.001424. This check conditions on the selected opponent lists. Repeating opponent selection could change those lists.
+
+Choose weights according to the population of interest. Table 2 uses separate samples with equally sized candidate pools and held-out opponents. [Table S2](../ranking/README.md#held-out-reference-deletions) varies the membership of that held-out reference.
 
 Rank each score vector in descending order after rounding to twelve decimal places, assigning average ranks for ties. Compute Spearman agreement as Pearson correlation of these ranks. Among all unordered target pairs, `local_ties` counts equal ranks in the tested pool. A strict reversal requires opposite orders in that pool and the opponent-weighted reference. A tie in either ranking precludes a strict reversal. In GRF at a one-match minimum, the older pool ties 36 of 78 pairs, with only one strict reversal. With ten matches the corresponding counts are 28 of 66 and one.
 

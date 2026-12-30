@@ -1,6 +1,14 @@
-# Changes in the 1.2.0 paper companion
+# Changes in the 1.3.0 paper companion
 
-This release supersedes [the public 1.0.0 snapshot](https://github.com/AliceBruce/jidiplatform/tree/21891cf8030d3f09d0ab3ed7b654319dde63c7e2). Version 1.1.0 was an intermediate local build. The current [appendix](appendix.pdf) and [evidence index](analysis/EVIDENCE.md) describe each calculation and its starting data.
+This version extends [1.2.0](https://github.com/AliceBruce/jidiplatform/tree/24b402ace7d6b0c8740a56ad9bb127b443092fcb) using the same derived data. The [protocol](PROTOCOL.md) now links the reference population, its weights and its membership to the choice of pool.
+
+* **Table S2 and Appendix Section 6.1.** Under mean scoring, remove one held-out opponent at a time. We report the range of the recent pool's lead and counts of recent leads, ties and older leads in each design. The release includes all 136 checks across six designs.
+* **Table S9.** With the two opponent lists fixed, the preferred cohort in Integrated switches from older to recent under equal period weights in all 20 leave-one-target-out comparisons. The [period analysis](analysis/periods/README.md) preserves the original S9 and coverage outputs.
+* **Verification.** Both checks run in quick and full modes. The full run additionally checks the results against public scores using a separate implementation. Only calculated outputs are written to the ignored output directory.
+
+## Earlier changes in 1.2.0
+
+Version 1.2.0 superseded [the public 1.0.0 snapshot](https://github.com/AliceBruce/jidiplatform/tree/21891cf8030d3f09d0ab3ed7b654319dde63c7e2). Version 1.1.0 was an intermediate local build. The current [appendix](appendix.pdf) and [evidence index](analysis/EVIDENCE.md) describe each calculation and its starting data.
 
 ## Reconstructed comparisons
 

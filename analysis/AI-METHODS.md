@@ -65,4 +65,8 @@ Codex assisted in translating the eligibility rules into analysis code, checking
 * In the event analysis, the control sample size is recomputed for each boundary rule. The Snake replay check separately tests whether changes to the full matrix reach comparisons of target policies.
 * The fixed-opponent analysis holds selected versions and opponents fixed when checking the scoring field. The methods assess agreement within the observed samples.
 
+### Reference sensitivity in version 1.3.0
+
+Codex suggested checking the membership of the held-out reference separately from the candidate pools during a retrospective review. The analysis fixes the targets and both candidate pools, omits each reference opponent once and recomputes the reference ranking and both correlations. It reports all six designs. A separate check omits one target at a time from the period comparison while holding the lists of 15 older and four recent opponents in Integrated fixed. The choice of Integrated followed inspection of the original results. Both checks use the same archived scores as version 1.2.0. Independent rank calculations and release tests verify the deletion counts, ranges and signs.
+
 These analyses are retrospective. Human decisions about study design and interpretation remain the authors' responsibility. The software did not supply observed outcomes. This public methods note describes the tool, its role and validation procedures. It excludes private conversations.

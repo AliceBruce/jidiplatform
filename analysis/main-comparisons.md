@@ -31,6 +31,7 @@ The script weights opponents equally. It rounds each target mean to 12 decimal p
 * **Direct agreement.** Compare O with N. A strict reversal means a pair of targets exchanged order. The denominator counts pairs untied in both pools. Pairs tied in exactly one pool and pairs tied in both are reported separately.
 * **Reference agreement.** Subtract the O versus R correlation from the N versus R correlation. A positive value favors the recent pool for this reference. A different order alone does not identify which ranking is preferable.
 * **Sensitivity.** For the three-opponent designs, remove one opponent from one candidate, one from each candidate, or one target from all rankings. For GRF with five opponents per pool, run the balanced opponent deletion. Rerank after each deletion, retaining the reference opponents. Differences below 1e-10 in absolute value count as ties. The reported ranges span the tested deletions.
+* **Reference membership.** Run `python3 reference_deletions.py` to vary the held-out opponents in all six designs (Table S2). Keep both candidates and all target rows fixed. See the [results and column definitions](ranking/README.md#held-out-reference-deletions).
 
 For example, with five opponents per GRF pool, the older pool has slightly higher reference agreement, yet the recent pool leads in 19 of 25 balanced deletions. These overlapping cases describe sensitivity within a fixed sample.
 

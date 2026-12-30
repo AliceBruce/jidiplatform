@@ -1,18 +1,36 @@
 # Ranking checks for Section 4
 
-From the root of the unpacked analysis package, run
+From the repository root, run
 
 ```sh
-python3 ranking/run.py
+python3 analysis/ranking/run.py
 ```
 
 The script needs NumPy and SciPy. It runs offline, prints its results and reads only package files. The tested versions are Python 3.12.7, NumPy 1.26.4 and SciPy 1.13.1. The reference run took about eight seconds with single-threaded BLAS. See [expected.txt](expected.txt) for the output.
 
 ## Design and scope
 
-The six designs follow paper Table 2 in order. The two GRF designs share eight targets but differ in pool membership and size. Each design in [ranking.json](../data/ranking.json) contains the older, recent and held-out matrices. Targets are rows and opponents are columns. The three matrices share the same target order *within a design*. The released arrays sort rows by their score profiles and sort columns separately within each pool. Positions convey no submission dates. Use `python3 run.py` at the package root for direct and reference agreement (Table 2), strict reversals and ties (Table S2) and small-cohort deletion tests (Table 3).
+The six designs follow paper Table 2 in order. The two GRF designs share eight targets but differ in pool membership and size. Each design in [ranking.json](../data/ranking.json) contains the older, recent and held-out matrices. Targets are rows and opponents are columns. The three matrices share the same target order *within a design*. The released arrays sort rows by their score profiles and sort columns separately within each pool. Positions convey no submission dates. Use `python3 analysis/run.py` at the repository root for direct and reference agreement (Table 2), strict reversals and ties (Table S2) and small-cohort deletion tests (Table 3).
 
 Here, agreement is a Spearman correlation of target ranks with midranks for ties. Round scores to 12 decimal places before ranking. Subtract older-pool agreement from recent-pool agreement against the same reference. A positive difference favors the recent pool. The matrices fix which versions and matchups enter each comparison. The analysis starts from those observed scores and cannot reconstruct missing matches or a live leaderboard.
+
+## Held-out reference deletions
+
+From the repository root, run `python3 analysis/reference_deletions.py`. This standard-library script recalculates Table S2 for each of the six Table 2 designs. Keep every target and both candidate pools. Remove one held-out opponent column for all targets, give the remaining opponents equal weight, rerank targets and recompute recent minus older agreement. Repeat for every column of the original reference, restoring the omitted column before the next deletion.
+
+- `analysis/output/ranking/reference_deletions.csv` lists the full difference, minimum and maximum after deletion and counts of recent leads, ties and older leads. Absolute differences below 1e−10 count as ties, as in Table 3.
+- `analysis/output/ranking/reference_deletion_details.csv` gives all 136 differences. The one-based `omitted_reference` position indexes a column within the released reference matrix of that design. Use `environment` and `k` together to identify a design.
+
+| Design | Recent leads | Ties | Older leads | Range of differences |
+|---|---:|---:|---:|---:|
+| Snake 3v3 | 81 | 0 | 0 | +.065 to +.098 |
+| GRF 11v11, k=3 | 10 | 0 | 0 | +.049 to +.074 |
+| GRF 11v11, k=5 | 1 | 0 | 4 | −.012 to +.064 |
+| Olympics Integrated | 0 | 0 | 10 | −.038 to −.019 |
+| Reversi | 9 | 6 | 10 | −.033 to +.050 |
+| Olympics Football | 0 | 0 | 5 | −.119 to −.071 |
+
+The counts describe overlapping subsets of the selected reference. Use them alongside the candidate and target checks to decide where to broaden the sample. For example, in Integrated the older lead survives all ten reference deletions, while deleting a candidate opponent can reverse the lead. In Reversi, nine reference deletions reverse the older lead even though deleting a target at most induces a tie. The [period comparison](../periods/README.md) studies a different question on separate samples by changing weights on the same opponents.
 
 ## Uncertainty and alternative pools
 
