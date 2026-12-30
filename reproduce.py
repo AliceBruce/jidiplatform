@@ -25,6 +25,7 @@ def verify_files():
             "analysis/data/ranking.json", "analysis/reference_deletions.py", "analysis/periods/periods.py",
             "analysis/ranking/draws.npz", "analysis/periods/periods.json",
             "analysis/elo/updates.csv", "analysis/structure/data/expected.csv",
+            "check_examples.py", "analysis/panels/paired/changes.csv",
             "CITATION.cff", "README.md", "CHANGES.md", "published_checks.py", "appendix.pdf"} <= seen:
         raise SystemExit("Incomplete release manifest.")
     if ('version: "1.3.0"' not in (ROOT/"CITATION.cff").read_text(encoding="utf8").splitlines()
@@ -63,12 +64,13 @@ def main():
     with tempfile.TemporaryDirectory(prefix="jidi-replay-") as tmp:
         work = Path(tmp)
         for name in sorted(files):
-            if name.startswith("analysis/") or name == "published_checks.py":
+            if name.startswith("analysis/") or name in ("published_checks.py", "check_examples.py"):
                 dest = work/name
                 dest.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(ROOT/name, dest)
         def run(*parts):
             subprocess.run([sys.executable, "-B", *parts], check=True, env=env, cwd=work)
+        run("check_examples.py")
         if args.quick:
             for name in ("run.py", "reference_deletions.py", "service_checks.py", "panels/run.py",
                          "reading_checks.py", "evidence_checks.py", "periods/periods.py", "replay/duration.py"):

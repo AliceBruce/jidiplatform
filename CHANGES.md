@@ -6,6 +6,10 @@ This version extends [1.2.0](https://github.com/AliceBruce/jidiplatform/tree/24b
 * **Table S9.** With the two opponent lists fixed, the preferred cohort in Integrated switches from older to recent under equal period weights in all 20 leave-one-target-out comparisons. The [period analysis](analysis/periods/README.md) preserves the original S9 and coverage outputs.
 * **Verification.** Both checks run in quick and full modes. The full run additionally checks the results against public scores using a separate implementation. Only calculated outputs are written to the ignored output directory.
 
+### From the working snapshot to the v1.3.0 tag
+
+The [earlier snapshot](https://github.com/AliceBruce/jidiplatform/tree/e41028dcba063c3fd6e6b83ab3c49cc12a72e977) already reported version 1.3.0 but had no release tag. The formal release adds [worked examples](check_examples.py) for Sections 4, 6 and 7, runs them in both quick and full checks, and updates the replication guide in Appendix Section 5. The data and original estimates are unchanged. Use the v1.3.0 tag to identify the complete package.
+
 ## Earlier changes in 1.2.0
 
 Version 1.2.0 superseded [the public 1.0.0 snapshot](https://github.com/AliceBruce/jidiplatform/tree/21891cf8030d3f09d0ab3ed7b654319dde63c7e2). Version 1.1.0 was an intermediate local build. The current [appendix](appendix.pdf) and [evidence index](analysis/EVIDENCE.md) describe each calculation and its starting data.

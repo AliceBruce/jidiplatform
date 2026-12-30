@@ -16,6 +16,8 @@ Start in the `analysis/` directory. Run `python3 reading_checks.py` to check the
 
 For prospective monitoring, fix the weighting rule and keep the agreement published at selection. If the rule changes, record a new baseline. At each checkpoint, score the frozen pool, the initial reference and the current reference on the same targets with one set of payoff estimates using only results available by then. Compare both agreements to isolate changes in reference membership. The replay is retrospective and can use later matches. Appendix Sections 3.1 and 5 explain the distinction.
 
+For worked examples from Sections 4, 6 and 7, run [`python check_examples.py`](check_examples.py) from the repository root. Compare the effects of changing a target and changing an opponent, then check how the same loss threshold classifies the 19 revisions under the two evaluations.
+
 ## Which opponents should define the reference?
 
 1. Specify the population before inspecting the candidates. To represent each eligible opponent equally, weight the period means by their opponent counts. To give each period the same influence, take their arithmetic mean. In both cases aggregate scores before ranking. [Table S9](analysis/periods/README.md) gives both answers for the same matches.

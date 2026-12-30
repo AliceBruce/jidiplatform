@@ -4,13 +4,13 @@
 
 Changing opponents can change a policy's rank even when the policy stays fixed. A falling score can also hide a gain against shared opponents. This repository lets you test these two questions separately with derived data from Jidi.
 
-This release accompanies *Jidi: A Living Benchmark for Continuous Multi-Agent Reinforcement Learning Evaluation* by Ruizhi Zhang, Sa Wu, Qirui Mi, Chen Wang, Shu Lin and Haifeng Zhang. Use the snapshot for the cited commit or download its source ZIP. The published study uses different subsets of the 109 environments in the [catalog](analysis/structure/data/catalog.csv).
+This release accompanies *Jidi: A Living Benchmark for Continuous Multi-Agent Reinforcement Learning Evaluation* by Ruizhi Zhang, Sa Wu, Qirui Mi, Chen Wang, Shu Lin and Haifeng Zhang. Download the [v1.3.0 source ZIP](https://github.com/AliceBruce/jidiplatform/archive/refs/tags/v1.3.0.zip) to reproduce the paper. The published study uses different subsets of the 109 environments in the [catalog](analysis/structure/data/catalog.csv).
 
 ## Version 1.3.0
 
 This release checks how much a pool choice depends on the opponents that define the reference. The [protocol](PROTOCOL.md) shows how to choose a population, set the weights and test the composition of the reference sample. [Table S2](appendix.pdf) now covers all 136 single-reference deletions. Table S9 checks whether the change in pool choice under equal period weights survives removal of each target with the opponent lists held fixed.
 
-See [changes and corrections](CHANGES.md) for the relationship to the earlier analysis. This release uses the same consecutive blocks for Figure 3 and S11. Table S9 tests how the reference is weighted, and S7 matches random exclusions separately under each event calendar rule. Use the commit cited in reference [20] of the paper. To obtain exactly those files without earlier Git history, open that commit and choose **Code → Download ZIP**.
+See [changes and corrections](CHANGES.md) for the relationship to the earlier analysis. This release uses the same consecutive blocks for Figure 3 and S11. Table S9 tests how the reference is weighted, and S7 matches random exclusions separately under each event calendar rule. Reference [20] identifies version 1.3.0. The [release notes](https://github.com/AliceBruce/jidiplatform/releases/tag/v1.3.0) give its commit ID. The source ZIP contains the release files without earlier Git history.
 
 Read the [figure and table index](analysis/EVIDENCE.md) for input provenance, weighting, exclusions, and the difference between public calculations and restricted service checks. This version uses the recorded result as the common match outcome. A [scoring audit](analysis/structure/outcome_audit.md) explains why cumulative scores are only a diagnostic.
 
@@ -49,6 +49,14 @@ The full run checks the published results against these generated files. To save
 
 Each run validates the manifest and uses a fresh temporary workspace. For a new experiment, modify a separate copy and call its module directly using the [analysis guide](analysis/README.md). The release runner checks the original snapshot.
 
+## Check the worked examples
+
+From the repository root, run `python check_examples.py` with the standard library. Both the quick and full runs include this check. The [script](check_examples.py) uses the public ranking matrices and the 19 paired changes.
+
+* **Section 4.** In the controlled Integrated comparison, the two rankings differ on one pair. The older pool ties that pair and the recent pool ranks it against the held-out order.
+* **Sections 6–7.** The median change against encountered opponents is +4.59 percentage points. With an illustrative alert at a drop of at least ten points, eight revisions trigger an alert against encountered opponents. Four of these also trigger one on fixed sets.
+* **Section 7.** In GRF with three opponents per candidate pool, the recent pool still leads after each of 16 single-opponent deletions. Two of eight target deletions reverse the choice.
+
 ## How sensitive is the choice of pool?
 
 From the repository root, use these two standalone commands with Python 3.12. They need only the standard library.
@@ -79,4 +87,4 @@ The release starts with selected cohorts, payoff matrices, draw plans, rounded c
 
 Random inputs and numeric tolerances are documented by module. For the paper's typography set `LIBERTINE_DIR` to a directory with `LinLibertine_R.otf` and `LinLibertine_RB.otf`. The Matplotlib fallback is STIXGeneral. Fonts and PDF metadata can vary across systems. Checks use numerical agreement and valid figure exports.
 
-Please cite the paper and the exact commit you used. See [citation metadata](CITATION.cff), [MIT code license](LICENSE), [CC BY 4.0 data attribution and exclusions](DATA-LICENSE.md) and [research tool disclosure](analysis/AI-METHODS.md).
+Please cite the paper and the version of the companion you used. For an untagged revision, record the commit ID. See [citation metadata](CITATION.cff), [MIT code license](LICENSE), [CC BY 4.0 data attribution and exclusions](DATA-LICENSE.md) and [research tool disclosure](analysis/AI-METHODS.md).

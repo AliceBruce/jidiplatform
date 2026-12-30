@@ -15,6 +15,12 @@ Run `python reproduce.py` at the release root with the pinned dependencies. All 
 | S7–S8 | [Matrices and catalog](structure/README.md), [outcome audit](structure/outcome_audit.md) | Recompute cyclic shares, two calendar-specific matched controls, split-sample estimates and Snake replay target contrasts. The public inputs begin after the coverage search and event linkage. S8 is a classification of environments. |
 | S9 | [Historical cohort comparison](periods/README.md) | Coverage masks and centered period means give the eligible pools, tied and reversed pairs, and agreement for opponent weights, equal period weights and exclusion of the tested cohort. In Integrated, each of 20 target deletions retains all 19 selected opponents. The service audit starts from submissions. The public calculation begins after selection of one version per account. |
 
+## Worked examples in Sections 4, 6 and 7
+
+Run [check_examples.py](../check_examples.py) from the repository root. The controlled Integrated tie and GRF deletions use `data/ranking.json`, with eight targets per design. GRF removes one of six candidate or ten held-out opponents, then separately removes one target at a time. The historical Integrated sample in S9 uses a different cohort.
+
+The median and alert comparison use `panels/paired/changes.csv`. The illustrative threshold is a change of −10 percentage points or less. The closest released change is 1.99 points from this threshold, so rounding to 0.01 point cannot change a decision. These comparisons measure sensitivity to the scoring population. They do not identify false alarms.
+
 ## Which outcome is used?
 
 The primary outcome for a successful task is the recorded result. Score a win as 1, draw as 0.5 and loss as 0. For the matrix, depth and period studies, retain one row per side with complementary standard labels. The number of matches required and the opponents compared depend on the study. For instance, the first four controlled comparisons use ten games per cell, while the complete matrices use all eligible observations. Choosing the same outcome field need not imply identical samples.
