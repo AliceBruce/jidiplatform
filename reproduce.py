@@ -21,17 +21,14 @@ def verify_files():
                 or not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != digest):
             raise SystemExit(f"Checksum failed: {name}. Start with a fresh copy of this version.")
         seen.add(name)
-    if not {"analysis/verify.py", "analysis/replay/inputs/draws.npz",
-            "analysis/data/ranking.json", "analysis/reference_deletions.py", "analysis/periods/periods.py",
-            "analysis/ranking/draws.npz", "analysis/periods/periods.json",
-            "analysis/elo/updates.csv", "analysis/structure/data/expected.csv",
-            "check_examples.py", "analysis/panels/paired/changes.csv",
-            "CITATION.cff", "README.md", "CHANGES.md", "published_checks.py", "appendix.pdf"} <= seen:
+    if not {"tests/verify.py", "data/aging/draws.npz",
+            "data/ranking/ranking.json", "experiments/ranking/reference_deletions.py", "experiments/ranking/periods/periods.py",
+            "data/ranking/draws.npz", "data/ranking/periods/periods.json",
+            "data/non_transitivity/elo/updates.csv", "data/non_transitivity/expected.csv",
+            "check_examples.py", "data/progress/paired/changes.csv",
+            "CITATION.cff", "README.md", "docs/changes.md", "tests/published.py", "appendix.pdf"} <= seen:
         raise SystemExit("Incomplete release manifest.")
-    if ('version: "1.3.0"' not in (ROOT/"CITATION.cff").read_text(encoding="utf8").splitlines()
-            or "## Version 1.3.0" not in (ROOT/"README.md").read_text(encoding="utf8").splitlines()):
-        raise SystemExit("Expected the paper companion release 1.3.0.")
-    print(f"PASS {len(seen)} release file checksums. Jidi 1.3.0.", flush=True)
+    print(f"PASS {len(seen)} checksums for Jidi · AAMAS 2027 Findings.", flush=True)
     return seen
 
 
@@ -64,7 +61,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix="jidi-replay-") as tmp:
         work = Path(tmp)
         for name in sorted(files):
-            if name.startswith("analysis/") or name in ("published_checks.py", "check_examples.py"):
+            if name.startswith(("experiments/", "figures/", "tests/", "data/")) or name == "check_examples.py":
                 dest = work/name
                 dest.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(ROOT/name, dest)
@@ -72,17 +69,25 @@ def main():
             subprocess.run([sys.executable, "-B", *parts], check=True, env=env, cwd=work)
         run("check_examples.py")
         if args.quick:
-            for name in ("run.py", "reference_deletions.py", "service_checks.py", "panels/run.py",
-                         "reading_checks.py", "evidence_checks.py", "periods/periods.py", "replay/duration.py"):
-                run("analysis/" + name)
-            run("analysis/panels/paired/rebuild.py", "--no-figure")
+            for name in (
+                "experiments/comparisons.py",
+                "experiments/ranking/reference_deletions.py",
+                "tests/service.py",
+                "experiments/progress/run.py",
+                "tests/interpretation.py",
+                "tests/evidence.py",
+                "experiments/ranking/periods/periods.py",
+                "experiments/aging/duration.py",
+            ):
+                run(name)
+            run("experiments/progress/paired/rebuild.py", "--no-figure")
             print("PASS Quick checks only. Run without --quick to regenerate replay results and plots.")
             return
         flags = ["--no-figures"] if args.no_figures else []
-        run("analysis/verify.py", *flags)
-        run("published_checks.py", *flags)
-        source = work/"analysis/output"
-        target = ROOT/"analysis/output"
+        run("tests/verify.py", *flags)
+        run("tests/published.py", *flags)
+        source = work/"outputs"
+        target = ROOT/"outputs"
         for p in source.rglob("*"):
             rel = p.relative_to(source)
             if "font-cache" in rel.parts or not p.is_file():
@@ -93,7 +98,7 @@ def main():
             dest.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(p, dest)
         print("PASS Jidi reproduction" + (" (numeric only)." if flags else " including five figures."))
-        print("Results: analysis/output/")
+        print("Results: outputs/")
 
 if __name__ == "__main__":
     main()

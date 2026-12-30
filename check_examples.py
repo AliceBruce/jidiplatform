@@ -103,11 +103,11 @@ def check_alerts(path):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("repository", type=Path, nargs="?", default=Path(__file__).resolve().parent)
-    root = parser.parse_args().repository / "analysis"
-    cases = json.loads((root / "data/ranking.json").read_text(encoding="utf-8"), parse_float=Fraction)
+    root = parser.parse_args().repository
+    cases = json.loads((root / "data/ranking/ranking.json").read_text(encoding="utf-8"), parse_float=Fraction)
     check_grf(design(cases, "GRF 11v11"))
     check_integrated(design(cases, "Olympics Integrated"))
-    check_alerts(root / "panels/paired/changes.csv")
+    check_alerts(root / "data/progress/paired/changes.csv")
 
 
 if __name__ == "__main__":

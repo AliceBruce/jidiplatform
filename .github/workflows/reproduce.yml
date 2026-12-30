@@ -19,51 +19,75 @@ jobs:
           python-version: "3.12"
           cache: pip
           cache-dependency-path: requirements.txt
-      - run: python reproduce.py --check-files
+      - run: python reproduce.py --quick
       - run: "python -m pip install --only-binary=:all: -r requirements.txt"
       - run: python -m pip check
       - run: python reproduce.py
       - run: git diff --exit-code
 
-  # One-time publication of the tested successor to the untagged 1.3.0 snapshot.
-  publish-v1-3-0:
+  # Only the direct, non-forced transition from the pre-conference snapshot.
+  publish-findings:
     needs: reproduce
     if: >-
       github.event_name == 'push' &&
       github.repository == 'AliceBruce/jidiplatform' &&
       github.ref == 'refs/heads/main' &&
-      github.event.before == 'e41028dcba063c3fd6e6b83ab3c49cc12a72e977' &&
+      github.event.before == 'a34800b7b87100ae9023774e31f56698d2a3052a' &&
       !github.event.forced
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
       contents: write
     steps:
-      - name: Publish the verified paper companion
+      - name: Update the existing paper companion after reproduction
+        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-        shell: bash
+          PREVIOUS: ${{ github.event.before }}
         run: |
           set -euo pipefail
           repo="repos/$GITHUB_REPOSITORY"
+          release="$repo/releases/503653368"
+          tag=aamas-2027
           test "$(gh api "$repo/commits/main" --jq .sha)" = "$GITHUB_SHA"
-          test -z "$(gh api "$repo/git/matching-refs/tags/v1.3.0" --jq '.[] | select(.ref == "refs/tags/v1.3.0") | .ref')"
-          for name in SHA256SUMS appendix.pdf; do
-            gh api "$repo/contents/$name?ref=$GITHUB_SHA" --jq .content | base64 --decode > "$name"
+          gh api "$release" > before.json
+          jq -e '.immutable != true and .draft == false and ([.assets[].id] | sort) == [970518169,970518171]' before.json
+          old=$(jq -r .tag_name before.json)
+          [[ "$old" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          test "$(gh api "$repo/git/ref/tags/$old" --jq .object.sha)" = "$PREVIOUS"
+          for file in SHA256SUMS appendix.pdf; do
+            gh api "$repo/contents/$file?ref=$GITHUB_SHA" --jq .content | base64 --decode > "$file"
           done
           grep -E '^[0-9a-f]{64}  appendix\.pdf$' SHA256SUMS | sha256sum --check -
           cat > notes.md <<'EOF'
-          Technical appendix, analysis code and derived data for *Jidi: A Living Benchmark for Continuous Multi-Agent Reinforcement Learning Evaluation* (AAMAS 2027 Findings).
+          Research companion for *Jidi: A Living Benchmark for Continuous Multi-Agent Reinforcement Learning Evaluation*.
 
-          Download **Source code (zip)** for the complete package. Extract it and follow the README using Python 3.12. Run `python reproduce.py` for the full analysis and five figures. Run `python check_examples.py` for the worked examples using only the standard library.
+          Download **Source code (zip)** below for the complete study. The package includes the technical appendix, derived data, experiments, figure scripts and independent numerical checks.
 
-          - Check 136 held-out opponent omissions and the sensitivity of the historical Integrated comparison to reference weights.
-          - Trace the Integrated tie, contrast target and opponent omissions in GRF, and check the paired median and illustrative alerts.
-          - See the appendix and analysis/EVIDENCE.md for the scope of the derived data. Raw service logs remain restricted.
+          - [Data dictionary](https://github.com/AliceBruce/jidiplatform/blob/aamas-2027/data/README.md)
+          - [Reproduction guide](https://github.com/AliceBruce/jidiplatform/blob/aamas-2027/docs/reproduction.md)
+          - [Benchmark protocol](https://github.com/AliceBruce/jidiplatform/blob/aamas-2027/docs/protocol.md)
 
-          Project code is under MIT and derived data under CC BY 4.0, subject to the exclusions in DATA-LICENSE.md.
+          Run `python check_examples.py` from the extracted folder for the worked examples. For all results and five figures, install the pinned dependencies with Python 3.12 and run `python reproduce.py`. The archive starts with selected cohorts and derived inputs. Individual service logs remain restricted.
           EOF
           printf '\nVerified commit [%s](https://github.com/%s/commit/%s).\n' "$GITHUB_SHA" "$GITHUB_REPOSITORY" "$GITHUB_SHA" >> notes.md
-          gh release create v1.3.0 appendix.pdf SHA256SUMS --repo "$GITHUB_REPOSITORY" \
-            --target "$GITHUB_SHA" --title "Jidi v1.3.0 · AAMAS 2027 Findings replication package" \
-            --notes-file notes.md
+          gh api "$repo/git/refs" -f ref="refs/tags/$tag" -f sha="$GITHUB_SHA" --silent
+          test "$(gh api "$repo/git/ref/tags/$tag" --jq .object.sha)" = "$GITHUB_SHA"
+          gh api --method PATCH "$release" -f tag_name="$tag" -f target_commitish="$GITHUB_SHA" \
+            -f name="Jidi · AAMAS 2027 Findings" -F body=@notes.md --silent
+          test "$(gh api "$repo/releases/tags/$tag" --jq .id)" = 503653368
+          gh release upload "$tag" appendix.pdf SHA256SUMS --clobber --repo "$GITHUB_REPOSITORY"
+          mkdir downloaded
+          gh release download "$tag" --repo "$GITHUB_REPOSITORY" --dir downloaded
+          cmp appendix.pdf downloaded/appendix.pdf
+          cmp SHA256SUMS downloaded/SHA256SUMS
+          gh api "$repo/zipball/$tag" > study.zip
+          unzip -q study.zip -d study
+          (cd study/*/ && cmp SHA256SUMS ../../SHA256SUMS && sha256sum --check --quiet SHA256SUMS)
+          test "$(gh api "$repo/git/ref/tags/$tag" --jq .object.sha)" = "$GITHUB_SHA"
+          previous=$(gh api "$repo/git/matching-refs/tags/$old" --jq ".[] | select(.ref == \"refs/tags/$old\") | .object.sha")
+          if [[ "$previous" == "$PREVIOUS" ]]; then
+            gh api --method DELETE "$repo/git/refs/tags/$old" --silent
+          else
+            test -z "$previous"
+          fi
