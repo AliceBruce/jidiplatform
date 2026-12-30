@@ -1,4 +1,4 @@
-"""Regenerate Figure 3 from the structure estimates and published Elo summaries."""
+"""Regenerate Figure 3 from the structure estimates and two-block Elo comparisons."""
 from pathlib import Path
 import os, tempfile
 import matplotlib as mpl
@@ -79,20 +79,20 @@ def axes(f,x,y,w,h):
     return f.add_axes([x/fw,y/fh,w/fw,h/fh])
 def structure(rr, out):
     rho=spearmanr(*[[float(r[k]) for r in rr] for k in ('tau','elo')]).statistic
-    assert len(rr)==12 and round(rho,3)==-.196
+    assert len(rr)==12 and round(rho,3)==-.294
     f=canvas(479,163)
-    ax=axes(f,34,29,441,130)
-    ax.set(xlim=(.055,.51),ylim=(.259,1.068),xticks=[.1,.2,.3,.4,.5],
-           yticks=[.3,.4,.5,.6,.7,.8,.9,1.])
+    ax=axes(f,34,29,441,126)
+    ax.set(xlim=(.055,.51),ylim=(.025,1.195),xticks=[.1,.2,.3,.4,.5],
+           yticks=[.1,.3,.5,.7,.9,1.])
     ax.set_xlabel('Cyclic share of squared payoff margins  τ',labelpad=2)
-    ax.set_ylabel('Cross-period Elo agreement  ρ',labelpad=4)
+    ax.set_ylabel('Between-block Elo agreement  ρ',labelpad=4)
     ax.grid(axis='y',color=FAINT,lw=.45)
     ax.set_axisbelow(True)
     offsets={'Snake 1v1':(-6,0,'right'),'Snake 3v3':(-6,0,'right'),
-        'GRF 11v11':(-7,12,'right'),'GRF 5v5':(-4,-15,'center'),
-        'Delivery':(0,11,'center'),'Gobang':(10,10,'left'),
-        'Running':(6,0,'left'),'Integrated':(6,0,'left'),
-        'Table Hockey':(-6,0,'right'),'Reversi':(-6,0,'right'),
+        'GRF 11v11':(-7,19,'right'),'GRF 5v5':(-1,-20,'left'),
+        'Delivery':(6,18,'left'),'Gobang':(5,-11,'left'),
+        'Running':(-6,-14,'right'),'Integrated':(-7,-13,'right'),
+        'Table Hockey':(7,0,'left'),'Reversi':(-6,0,'right'),
         'Wrestling':(8,0,'left'),'Football':(8,0,'left')}
     for r in rr:
         name=r['game']

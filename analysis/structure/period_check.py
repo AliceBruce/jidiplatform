@@ -1,4 +1,4 @@
-"""A separate two-block Elo analysis based on shared-version rank pairs."""
+"""Two-block Elo analysis based on shared-version rank pairs."""
 import csv
 from pathlib import Path
 from collections import defaultdict
@@ -10,7 +10,7 @@ pairs=defaultdict(list)
 for row in read('rank_pairs.csv'):
     pairs[int(row['K']), row['catalog']].append([float(row[x]) for x in ('earlier_rank','later_rank')])
 summary=[]
-print('Table S11, consecutive blocks. The following estimates use a separate sample from Figure 3.')
+print('Table S11, consecutive blocks. The following estimates at K=32 also supply Figure 3.')
 for k in [16,32,64]:
     tau=[];rho=[]
     for r in read('metadata.csv'):

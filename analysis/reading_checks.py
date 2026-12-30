@@ -175,19 +175,6 @@ def read_claims():
     assert abs(float(s['fresh_365d'])*5117-247)<1e-8
     print('23 snapshots with a recent submission. Final 365-day count 247/5117.')
 
-def historical_rows():
-    # Check which historical rows were selected using the archived summaries.
-    history = rows(root/'data/periods.csv')
-    selected = [r for r in history if r['shown_in_table_S9'] == '1']
-    assert len(history) == 12 and len(selected) == 7
-    latest = {}
-    for row in history:
-        name = row['game']
-        latest[name] = max(latest.get(name, -1), int(row['late_period']))
-    assert len(latest) == 3
-    assert selected == [r for r in history if int(r['late_period']) == latest[r['game']]]
-    print('Table S9. Seven period comparisons with the latest target cohort in each environment.')
-
 def aging_contrasts(cells):
     """Compare Table 4 with Figure 4 using all four paired cells per window."""
     by_game=defaultdict(lambda: defaultdict(dict))
@@ -260,7 +247,6 @@ if __name__=='__main__':
     protocol_examples()
     common_opponent_identity()
     panel_stability()
-    historical_rows()
     regenerated=root/'output/replay/cells.csv'
     archived=rows(root/'replay/expected/cells.csv')
     expected=list(paper_table(archived))

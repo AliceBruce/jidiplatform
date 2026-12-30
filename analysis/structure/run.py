@@ -87,27 +87,38 @@ def control(w, k, game):
 
 
 def removal(w, event, exclusive, game):
+    """Test both endpoint rules, conditioning each control on its own retained size."""
+    assert event.dtype == exclusive.dtype == np.dtype(bool)
+    assert event.shape == exclusive.shape == (len(w),)
+    assert not np.any(exclusive & ~event)
     t = tau(w)
+    # With this fixed matrix, the reference distribution depends only on k.
+    controls = {}
+
     def after(mask):
         k = int((~mask).sum())
-        if k == len(mask) or k < 3:
-            return k, '', ''
-        new = tau(w[np.ix_(~mask, ~mask)])
-        return k, new, t - new
+        new = delta = draws = lo = mid = hi = ''
+        if k == len(w):
+            position = 'no overlap'
+        elif k < 3:
+            position = 'insufficient'
+        else:
+            new = tau(w[np.ix_(~mask, ~mask)])
+            delta = t - new
+            if k not in controls:
+                controls[k] = control(w, k, game)
+            draws, lo, mid, hi = controls[k]
+            position = 'below' if delta < lo else 'above' if delta > hi else 'inside'
+        return dict(kept=k, tau_kept=new, delta=delta, draws=draws, q025=lo,
+                    q50=mid, q975=hi, position=position)
 
-    k, new, delta = after(event)
-    ke, _, de = after(exclusive)
-    draws = lo = mid = hi = ''
-    if k == len(w):
-        position = 'no overlap'
-    elif k < 3:
-        position = 'insufficient'
-    else:
-        draws, lo, mid, hi = control(w, k, game)
-        position = 'below' if delta < lo else 'above' if delta > hi else 'inside'
-    return dict(total=len(w), tau_full=t, kept=k, tau_kept=new, delta=delta,
-                n_end_exclusive=ke, delta_end_exclusive=de,
-                draws=draws, q025=lo, q50=mid, q975=hi, position=position)
+    primary = after(event)
+    alternate = after(exclusive)
+    return dict(total=len(w), tau_full=t, kept=primary.pop('kept'),
+                tau_kept=primary.pop('tau_kept'), delta=primary.pop('delta'),
+                n_end_exclusive=alternate.pop('kept'),
+                delta_end_exclusive=alternate.pop('delta'), **primary,
+                **{key + '_end_exclusive': val for key, val in alternate.items()})
 
 
 def depth(n, pairs, game):
@@ -149,6 +160,15 @@ def check_catalog():
 def main(out, plot):
     out.mkdir(exist_ok=True, parents=True)
     tags = check_catalog()
+    # Build the plotted y coordinates from anonymous per-block Elo changes.
+    import sys
+    sys.path.insert(0,str(ROOT.parent))
+    from elo.run import calculate
+    block_dir=out.parent/'elo'
+    calculate(DATA,block_dir)
+    with (block_dir/'block_estimates.csv').open() as f:
+        blocks={row['game']:row for row in csv.DictReader(f) if row['K']=='32'}
+    assert len(blocks)==12
     expected = {r['game']:r for r in read('expected.csv')}
     designs = json.loads((ROOT.parent/'data/ranking.json').read_text(encoding='utf8'))
     linked = {r['game'].removeprefix('Olympics '):r for r in designs[4:]}
@@ -173,7 +193,7 @@ def main(out, plot):
                                  directed_cycles=num, cycle_fraction=num/den,
                                  elo_n=r['elo_n'], elo_rho=r['elo_rho']))
             if r['elo_n']:
-                fig.append(dict(game=name, n=len(w), tau=t, elo=float(r['elo_rho']), m=int(r['elo_n'])))
+                fig.append(dict(game=name, n=len(w), tau=t, elo=float(blocks[name]['rho']), m=int(blocks[name]['shared'])))
             res = removal(w, d['in_event'], d['excluding_end'], game)
             for key, val in res.items():
                 want = expected[name][key]
@@ -185,9 +205,14 @@ def main(out, plot):
             estimates.append(dict(game=name, **res))
             if 'depth_pairs' in d:
                 dep = depth(len(w), d['depth_pairs'], game)
-                assert round(dep['recovered_tau'], 4) == {2:.4831, 6:.1350}[game]
+                i,j,m,h,dw=d['depth_pairs'].astype('int64').T
+                assert np.array_equal(m,counts[i,j])
+                np.testing.assert_allclose(h+dw*.5,w[i,j]*m,rtol=0,atol=1e-8)
+                np.testing.assert_allclose(dep['recovered_tau'],t,rtol=0,atol=1e-12)
                 if game == 2:
-                    assert [round(dep[s], 3) for s in ['q025','q50','q975']] == [.629,.644,.660]
+                    assert [round(dep[s], 3) for s in ['q025','q50','q975']] == [.628,.644,.660]
+                if game==6:
+                    assert [round(dep[s], 3) for s in ["q025","q50","q975"]] == [.140,.142,.143]
                 depth_results.append(dict(game=name, **dep))
 
     assert not linked
@@ -198,30 +223,41 @@ def main(out, plot):
         return float(spearmanr([r['tau'] for r in points], [r[y] for r in points]).statistic)
     rho = rank_correlation(fig, 'elo')
     contrast = {r['game']: r['elo'] for r in fig}
-    assert [round(contrast[g],3) for g in ('Wrestling','Football')] == [.862,.354]
+    assert [round(contrast[g],3) for g in ('Wrestling','Football')] == [.902,.187]
     cyc = rank_correlation(coverage, 'cycle_fraction')
     leave = [dict(omitted=r['game'], rho=rank_correlation(fig[:j]+fig[j+1:], 'elo'))
              for j,r in enumerate(fig)]
     omitted = [r['rho'] for r in leave]
-    assert [round(x, 3) for x in (rho, min(omitted), max(omitted), cyc)] == [-.196,-.300,.027,.275]
+    assert [round(x, 3) for x in (rho, min(omitted), max(omitted), cyc)] == [-.294,-.418,-.082,.275]
     lo = min(leave, key=lambda row: row['rho'])
     hi = max(leave, key=lambda row: row['rho'])
-    assert (lo['omitted'], hi['omitted']) == ('Delivery', 'Reversi')
+    assert (lo['omitted'], hi['omitted']) == ('Snake 1v1', 'Reversi')
     flips = [row['omitted'] for row in leave if row['rho'] * rho < 0]
-    assert flips == ['Reversi'] and len(leave) == 12
-    print(f"Appendix 2.3 | omitted {lo['omitted']}: {lo['rho']:+.6f}, omitted {hi['omitted']}: {hi['rho']:+.6f}. Sign changes only without {flips[0]}.")
+    assert not flips and len(leave) == 12
+    print(f"Appendix 2.3 | omitted {lo['omitted']}: {lo['rho']:+.6f}, omitted {hi['omitted']}: {hi['rho']:+.6f}. All 12 estimates are negative at K=32.")
     print(f"Figure 3 | {len(fig)} environments | Spearman {rho:.6f} | omit one [{min(omitted):.6f}, {max(omitted):.6f}]")
-    print("Figure 3, archived Elo agreement. Wrestling .862, Football .354.")
+    print("Figure 3, consecutive blocks. Wrestling .902, Football .187.")
     print(f"Strict triples | {len(coverage)} environments | Spearman {cyc:.6f}")
     ratios = [r['size_ratio'] for r in coverage]
     print(f"Matrix sizes relative to latest counts | {min(ratios):.1%} to {max(ratios):.1%}")
-    valid = [r for r in estimates if r['delta'] != '']
-    assert len(valid) == 9 and sum(r['delta']>0 for r in valid) == 7
-    assert all(r['delta'] * r['delta_end_exclusive'] > 0 for r in valid)
-    print('Event removal | 7 decreases and 2 increases in cyclic share')
-    for row in valid:
-        if row['position'] != 'inside':
-            print(f"{row['game']} | {row['delta']:+.6f} | {row['position']} the matched-size range")
+    event_names = {r['game'] for r in estimates if r['delta'] != ''}
+    assert len(event_names) == 9
+    assert all(r['delta'] * r['delta_end_exclusive'] > 0
+               for r in estimates if r['game'] in event_names)
+    for suffix, rule in [('', 'including end dates'), ('_end_exclusive', 'excluding end dates')]:
+        valid = [r for r in estimates if r['delta'+suffix] != '']
+        assert {r['game'] for r in valid} == event_names
+        assert sum(r['delta'+suffix] > 0 for r in valid) == 7
+        above = {r['game'] for r in valid if r['position'+suffix] == 'above'}
+        below = {r['game'] for r in valid if r['position'+suffix] == 'below'}
+        assert above == ({'Gobang'} if suffix else {'Gobang', 'Snake 3v3'})
+        assert below == {'Table Hockey', 'Football'}
+        print(f'Event removal | {rule} | 7 decreases, 2 increases, '
+              f'{len(above | below)}/9 outside matched ranges')
+        for row in valid:
+            if row['position'+suffix] != 'inside' or row['game'] == 'Snake 3v3':
+                print(f"{row['game']} | {row['delta'+suffix]:+.6f} | {row['position'+suffix]} "
+                      f"[{row['q025'+suffix]:+.6f}, {row['q975'+suffix]:+.6f}]")
     for row in depth_results:
         print(f"{row['game']} | recovered {row['recovered_tau']:.6f} | halves {row['q50']:.6f} "
               f"[{row['q025']:.6f}, {row['q975']:.6f}]")

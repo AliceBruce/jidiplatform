@@ -168,7 +168,7 @@ def overview():
     label(ax,243,156,'Evolving ranking pool',10.6,RUST,'bold')
     label(ax,433,156,'Relative order',10.6,RUST,'bold')
     label(ax,243,80,"One user's progress",11.5,NAVY,'bold')
-    label(ax,433,80,'Fixed reference opponents',9.0,NAVY,'bold')
+    label(ax,426,80,'Fixed reference opponents',9.0,NAVY,'bold')
     for j,x in enumerate([179,307]):
         # Three labelled targets keep their identities in both pools.
         for k,name in enumerate('ABC'):

@@ -131,15 +131,14 @@ def table4(root):
     print("PASS Table 4: all eight rows from 77 windows. Admission leaves 154 initial comparisons unchanged.")
 
 
-# Figure 3. Matrix size, archived Elo sample size, cyclic share and archived
-# agreement, from Appendix Tables S7 and S11. Elo is a supplied aggregate.
+# Figure 3. Matrix size, shared versions, cyclic share and two-block Elo agreement.
 FIGURE3 = {
-    "Reversi": (83, 51, .483, .383), "Wrestling": (108, 49, .269, .862),
-    "Football": (37, 46, .262, .354), "Gobang": (55, 28, .239, .922),
-    "Delivery": (23, 147, .216, .968), "GRF 5v5": (26, 15, .209, .918),
-    "Table Hockey": (20, 13, .200, .456), "Running": (65, 31, .185, .726),
-    "GRF 11v11": (25, 15, .175, .929), "Integrated": (38, 22, .165, .614),
-    "Snake 3v3": (121, 24, .125, .771), "Snake 1v1": (148, 93, .125, .897),
+    "Reversi": (83,84,.483,.179), "Wrestling": (108,195,.269,.902),
+    "Football": (37,42,.262,.187), "Gobang": (55,59,.239,.912),
+    "Delivery": (23,33,.216,.956), "GRF 5v5": (26,27,.209,.939),
+    "Table Hockey": (20,19,.200,.595), "Running": (65,66,.185,.577),
+    "GRF 11v11": (25,26,.175,.946), "Integrated": (38,62,.165,.916),
+    "Snake 3v3": (121,191,.125,.904), "Snake 1v1": (148,286,.125,.638),
 }
 
 
@@ -157,14 +156,78 @@ def figure3(root):
         sample = [r for g, r in points.items() if g != exclude]
         return spearman([float(r["tau"]) for r in sample], [float(r["elo"]) for r in sample])
 
-    check("Figure 3 Spearman", round(correlation(), 3), -.196)
+    check("Figure 3 Spearman", round(correlation(), 3), -.294)
     leave = {g: correlation(g) for g in points}
     for game, value in leave.items():
         check(f"Figure 3 omit {game}", round(value, 10), round(float(omitted[game]["rho"]), 10))
-    check("Appendix 2.3 minimum omission", min(leave, key=leave.get), "Delivery")
-    check("Appendix 2.3 range", (round(min(leave.values()), 3), round(max(leave.values()), 3)), (-.300, .027))
-    check("Appendix 2.3 sign reversals", [g for g, rho in leave.items() if rho > 0], ["Reversi"])
+    check("Appendix 2.3 minimum omission", min(leave, key=leave.get), "Snake 1v1")
+    check("Appendix 2.3 range", (round(min(leave.values()), 3), round(max(leave.values()), 3)), (-.418, -.082))
+    check("Appendix 2.3 sign reversals", [g for g, rho in leave.items() if rho > 0], [])
     print("PASS Figure 3: 12 environments, Spearman correlation and every single omission.")
+
+
+def sensitivity(root):
+    """Check the published comparisons against the newly generated output files."""
+    out = root / "output"
+    events = index(rows(out / "structure/event_removal.csv"), "game")
+    check("S7 matrices", len(events), 13)
+    for col, n, direction, expected in [
+            ("", 9, "above", (.085, -.009, .082)),
+            ("_end_exclusive", 12, "inside", (.046, -.011, .066))]:
+        key = "delta" + col
+        valid = {g:r for g,r in events.items() if r[key]}
+        check("S7 comparisons and drops " + col,
+              (len(valid), sum(float(r[key]) > 0 for r in valid.values())), (9, 7))
+        outside = {"Gobang", "Table Hockey", "Football"}
+        if not col:
+            outside.add("Snake 3v3")
+        check("S7 matched controls " + col,
+              {g for g,r in valid.items() if r["position"+col] in ("above","below")}, outside)
+        r = valid["Snake 3v3"]
+        check("S7 dated sample " + col, int(r["n_end_exclusive" if col else "kept"]), n)
+        check("S7 position " + col, r["position"+col], direction)
+        check("S7 Snake ranges " + col, tuple(round(float(r[k+col]), 3)
+              for k in ("delta", "q025", "q975")), expected)
+    bridge, = rows(out / "structure/snake_replay.csv")
+    check("Appendix Snake coverage", tuple(int(bridge[k]) for k in
+          ("windows","changed_pairs","targets","changed_target_rows","candidate_cells","changed_cells")),
+          (14,1339,29,0,2948,0))
+    for k in ("max_half_contrast_change", "max_window_half_contrast_change"):
+        check("Snake paired contrasts " + k, 0 <= float(bridge[k]) < 1e-12, True)
+    print("PASS S7: both calendar rules, matched intervals and Snake target contrasts.")
+
+    records = rows(out / "periods/s9.csv")
+    key = lambda r: (int(r["catalog"]), int(r["min_matches"]), int(r["period"]))
+    scores = {key(r):r for r in records}
+    expected = {
+        (6,1,0): (.992,.974,.977), (6,1,1): (.992,.985,.985), (6,1,2): (.979,.976,.994),
+        (34,10,0): (.803,.803,.803), (34,10,1): (1.,.803,1.),
+        (34,1,0): (.785,.785,.785), (34,1,1): (1.,.785,1.),
+        (88,1,0): (.968,.694,.884), (88,1,1): (.809,.694,.927)}
+    check("S9 comparisons", len(records), 9)
+    check("S9 agreement by reference", {k: tuple(round(float(r[f]),3) for f in
+          ("rho_pooled","rho_excluding","rho_equal_period")) for k,r in scores.items()}, expected)
+    for minimum, counts in [(1,(36,78,1)),(10,(28,66,1))]:
+        row = scores[34,minimum,0]
+        check("S9 GRF ties and reversals", tuple(int(row[f]) for f in
+              ("local_ties","target_pairs","strict_reversals")), counts)
+    coverage = rows(out / "periods/coverage.csv")
+    check("S9 coverage designs", len(coverage), 6)
+    failed = {(int(r["catalog"]),int(r["min_matches"])): (int(r["covered_cells"]),
+              int(r["candidate_cells"]),int(r["eligible_targets"]),r["pool_sizes"])
+              for r in coverage if r["status"]=="insufficient"}
+    check("S9 losses of coverage", failed, {(6,10):(605,4560,13,"0;0;0"),(88,10):(1,1240,0,"0;0")})
+    print("PASS S9: 27 correlations, Integrated switch, GRF ties and both coverage failures.")
+
+    cases = rows(out / "elo/across_environments.csv")
+    check("S11 full and leave-one-out", len(cases), 39)
+    for k, complete in [(16,-.245),(32,-.294),(64,-.210)]:
+        sample = index([r for r in cases if int(r["K"]) == k], "omitted")
+        check("S11 omission labels", set(sample), set(FIGURE3) | {""})
+        check("S11 complete coefficient", round(float(sample[""]["rho"]), 3), complete)
+        if k == 64:
+            check("S11 sensitivity to step and sample", round(float(sample["Reversi"]["rho"]), 3), .009)
+    print("PASS S11: three Elo steps and all single omissions, including K=64 without Reversi.")
 
 
 def figure5(root):
@@ -202,7 +265,7 @@ def main():
     parser.add_argument("--analysis-dir", type=Path, default=Path(__file__).resolve().parent/"analysis")
     parser.add_argument("--no-figures", action="store_true", help="Skip only PDF/SVG file checks.")
     args = parser.parse_args()
-    for test in (table2, table4, figure3, figure5):
+    for test in (table2, table4, figure3, sensitivity, figure5):
         test(args.analysis_dir)
     if not args.no_figures:
         figures(args.analysis_dir)

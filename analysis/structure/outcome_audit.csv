@@ -1,0 +1,3 @@
+catalog,task_pairings,unique_labeled,unresolved_singletons,duplicate_groups,total_order_retained,labels_vs_total_disagreements,draw_decisive,decisive_draw,opposite_winner,disagreements_2021,checked_disagreements,readable_logs,returns_match_labels,returns_match_total,logs_with_errors,draw_logs
+6,482495,481561,932,2,482494,87963,34909,21,53033,87963,225,225,225,0,0,114
+2,163871,163794,25,52,163840,2657,275,0,2382,2657,110,75,75,0,0,9

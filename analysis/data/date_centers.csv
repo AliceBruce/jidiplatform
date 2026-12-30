@@ -1,0 +1,13 @@
+design,pool,n,lower_middle_day,upper_middle_day
+Snake,older,20,16,17
+Snake,recent,20,156,156
+A,older,3,212,212
+A,recent,3,707,707
+C,older,5,244,244
+C,recent,5,700,700
+B,older,3,7,7
+B,recent,3,381,381
+Reversi,older,23,1,1
+Reversi,recent,23,11,11
+Football,older,8,84,125
+Football,recent,8,170,181
